@@ -84,6 +84,10 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mark.lrn{color:var(--slate)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:.2s}
 #toast button{margin-left:12px;border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+#list .mv{display:inline-flex;gap:2px;align-self:start}
+#list .mv button{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--mute);font-size:9px;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+#list .mv button:hover:not(:disabled){color:var(--red);border-color:var(--red)}#list .mv button.rdel:hover{color:#c0392b;border-color:#c0392b}#list .mv button:disabled{opacity:.3;cursor:default}
+#list .grip{font:600 13px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute);text-align:right;padding:4px 8px 0 0}
 #list li .del{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;min-height:32px;border-radius:8px;opacity:.45}
 #list li:hover .del,#list li .del:focus-visible{opacity:1}#list li .del:hover{color:#c0392b;background:color-mix(in srgb,#c0392b 10%,transparent)}
 .hdact{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -95,11 +99,11 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sb input,.sb select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
 .sb input{width:120px}
 .brand{display:inline-flex;align-items:center;gap:8px;color:var(--red);margin-right:auto}.brand b{font:600 20px/1 "Source Serif 4",Georgia,serif;color:var(--ink)}
-#list li{grid-template-columns:32px minmax(0,1fr) minmax(0,1.4fr) 32px;align-items:start;background:var(--bg)}
+#list li{grid-template-columns:36px minmax(0,1fr) minmax(0,1.4fr) auto;align-items:start;background:var(--bg)}
 .grip{cursor:grab;touch-action:none;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;border:0;background:none;min-height:32px;user-select:none}
 #list li.drag{opacity:.9;box-shadow:0 8px 24px -12px rgba(0,0,0,.45);border-radius:10px;position:relative;z-index:2}
 #list li.drag .grip{cursor:grabbing}
-@media(max-width:600px){#list li{grid-template-columns:32px minmax(0,1fr) 32px}#list li span{grid-column:2;grid-row:2}#list li .del{grid-column:3;grid-row:1}}
+@media(max-width:600px){#list li{grid-template-columns:36px minmax(0,1fr) auto}#list li>span[data-f]{grid-column:2;grid-row:2}#list li .mv{grid-column:3;grid-row:1}}
 .pick{position:relative;flex:0 1 260px;min-width:0}
 #pickBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
 #foldBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
@@ -166,7 +170,7 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
 <nav><button type="button" id="tStudy">Flashcards</button><button type="button" id="tFiles">Course files</button></nav>
 <header>
   <div><h1 id="title">Flashcards</h1><p id="sub"></p></div>
-  <div class="hdact"><label class="infold">Folder <select id="setFold" aria-label="Move this set to a folder"></select></label><button type="button" class="lnk" id="delSet">Delete set</button></div>
+  <div class="hdact"><label class="infold">Folder <select id="setFold" aria-label="Move this set to a folder"></select></label></div>
 </header>
 <main id="study">
   <div class="bar"><i id="prog"></i></div>
@@ -178,7 +182,7 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
   </div>
   <p class="keys"><kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>1</kbd> still learning · <kbd>2</kbd> know it · <kbd>S</kbd> shuffle · <kbd>D</kbd> answer first · <kbd>R</kbd> restart</p>
   <h3 id="listH">All terms</h3>
-  <p class="hint">Click a term or definition to edit it. Drag ⋮⋮ to reorder.</p>
+  <p class="hint">Click a term or definition to edit it. Use ▲ ▼ or drag a card number to reorder.</p>
   <ol id="list"></ol>
   <form id="addForm" class="addcard" autocomplete="off"><input id="aTerm" placeholder="New term" aria-label="New term"><input id="aDef" placeholder="Definition" aria-label="New definition"><button class="btn on" type="submit">+ Add card</button></form>
 </main>
@@ -306,7 +310,7 @@ function render(skipList){
     $("count").textContent=`${pos+1} / ${n}`;
     $("prog").style.width=((pos+1)/n*100)+"%";
   }
-  if(!skipList)$("list").innerHTML=ord().map(i=>{const [q,a]=s.cards[i];return `<li data-i="${i}" class="${known()[i]===1?"k":known()[i]===0?"l":""}"><button type="button" class="grip" aria-label="Drag to reorder">⋮⋮</button><b contenteditable="plaintext-only" spellcheck="false" data-f="0" aria-label="Term, editable">${esc(q)}</b><span contenteditable="plaintext-only" spellcheck="false" data-f="1" aria-label="Definition, editable">${esc(a)}</span><button type="button" class="del" data-del="${i}" aria-label="Delete this card" title="Delete card">×</button></li>`}).join("");
+  if(!skipList){const OR=ord();$("list").innerHTML=OR.map((i,n)=>{const [q,a]=s.cards[i];return `<li data-i="${i}" class="${known()[i]===1?"k":known()[i]===0?"l":""}"><button type="button" class="grip" aria-label="Card ${n+1}, drag to reorder" title="Drag to reorder">${n+1}</button><b contenteditable="plaintext-only" spellcheck="false" data-f="0" aria-label="Term, editable">${esc(q)}</b><span contenteditable="plaintext-only" spellcheck="false" data-f="1" aria-label="Definition, editable">${esc(a)}</span><span class="mv"><button type="button" data-cmv="-1" aria-label="Move card ${n+1} up"${n===0?" disabled":""}>▲</button><button type="button" data-cmv="1" aria-label="Move card ${n+1} down"${n===OR.length-1?" disabled":""}>▼</button><button type="button" class="rdel" data-del="${i}" aria-label="Delete card ${n+1}" title="Delete card"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span></li>`}).join("");}
   $("listH").textContent=`All terms (${s.n})`;
 }
 function flip(){const c=$("card");if(!c)return;flipped=!flipped;c.classList.toggle("flip",flipped)}
@@ -402,14 +406,14 @@ const newSet=()=>{if(view==="files")show("study");$("nErr").textContent="";const
 $("addForm").onsubmit=e=>{e.preventDefault();const q=$("aTerm").value.trim(),a=$("aDef").value.trim();if(!q||!a){toast("Add both a term and a definition");(q?$("aDef"):$("aTerm")).focus();return}
   const s=cur();if(isSeed(s.id)){const A=(st.added||(st.added={}));(A[s.id]||(A[s.id]=[])).push([q,a])}else{const u=user.find(x=>x.id===s.id);u.cards.push([q,a]);save("fc-sets",user)}
   const o=(st.order||{})[s.id];if(Array.isArray(o))o.push(s.cards.length);save("fc-state",st);$("aTerm").value="";$("aDef").value="";build(false);render();$("aTerm").focus();toast("Card added")};
-$("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const i=+b.dataset.del,s=cur(),D=(st.del||(st.del={})),g=(D[s.id]||(D[s.id]={}));g[i]=1;save("fc-state",st);
+$("list").addEventListener("click",e=>{const m=e.target.closest("[data-cmv]");if(m){const i=+m.closest("li").dataset.i,o=ord().slice(),p=o.indexOf(i),q=p+(+m.dataset.cmv);if(q<0||q>=o.length)return;[o[p],o[q]]=[o[q],o[p]];(st.order||(st.order={}))[cur().id]=o;save("fc-state",st);build(false);render();const nb=$("list").querySelector(`li[data-i="${i}"] [data-cmv="${m.dataset.cmv}"]`);if(nb&&!nb.disabled)nb.focus();return}
+  const b=e.target.closest("[data-del]");if(!b)return;const i=+b.dataset.del,s=cur(),D=(st.del||(st.del={})),g=(D[s.id]||(D[s.id]={}));g[i]=1;save("fc-state",st);
   const keepPos=pos;build(false);pos=Math.min(keepPos,Math.max(0,order.length-1));render();toastUndo("Card deleted",()=>{delete g[i];save("fc-state",st);build(false);render()})});
 function delSetId(id){const s=sets().find(x=>x.id===id);if(!s)return;if(sets().length<2){toast("You need at least one set");return}
   ask("Delete this set?",`"${s.name}" and its ${s.n} card${s.n===1?"":"s"} will be deleted, along with your progress on it. This can't be undone.`,"Delete set",()=>{
     if(isSeed(s.id)){(st.removed||(st.removed=[])).push(s.id)}else{user=user.filter(x=>x.id!==s.id);save("fc-sets",user)}
     for(const k of ["known","edits","order","del","added"])if(st[k])delete st[k][s.id];
     if(st.set===s.id)st.set=sets().sort(setCmp)[0].id;save("fc-state",st);build(false);render();toast(`Deleted "${s.name}"`)})}
-$("delSet").onclick=()=>delSetId(cur().id);
 function delFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const inside=sets().filter(x=>fOf(x)===id).length;
   ask("Delete this folder?",`The folder "${f.name}" will be deleted. ${inside?`Its ${inside} set${inside===1?"":"s"} will not be deleted. They move to "No folder".`:"It has no sets."}`,"Delete folder",()=>{
     folders=folders.filter(x=>x.id!==id);save("fc-folders",folders);if(st.folderOf)for(const k in st.folderOf)if(st.folderOf[k]===id)st.folderOf[k]="";st.fold="all";save("fc-state",st);drawChips();toast(`Deleted folder "${f.name}"`)})}

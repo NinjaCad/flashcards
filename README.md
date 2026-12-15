@@ -11,8 +11,8 @@ A clean, minimal flashcard study site, a lightweight take on Quizlet. It's one s
 - **Study modes:** shuffle, show the answer first, or study only the cards you're still learning.
 - **Folders and sets.** Pick a folder and a set from the top bar. Make new folders, move a set into a folder, and reorder sets and folders with the ▲ ▼ buttons in each menu. The trash button on a row deletes that set or folder after you confirm.
 - **Make sets easily.** A new set needs only a name. Add cards one at a time with the term and definition boxes under the card list, or paste lines written as `term - definition` (tab-separated Quizlet exports work too).
-- **Edit in place.** Click any term or definition in the "All terms" list to change it, and drag the ⋮⋮ handle to reorder cards.
-- **Delete things.** The × on a card deletes it, with an Undo button in the message that appears. *Delete set* under a set's title removes the set after you confirm. Open the folder menu in the top bar and click *Delete* next to a folder to remove it. Its sets aren't deleted; they move to *No folder*.
+- **Edit in place.** Click any term or definition in the "All terms" list to change it, Cards are numbered, and you can reorder them with the ▲ ▼ buttons or by dragging the number.
+- **Delete things.** The trash button on a card deletes it, with an Undo button in the message that appears. Sets and folders are deleted with the trash button on their row in the menus, after you confirm. Its sets aren't deleted; they move to *No folder*.
 - **Course files.** A second tab links to course materials (syllabus, lecture slides, test solutions and textbook) stored in Google Drive. All files live in one private Google Drive folder, so only the owner can open them.
 
 ## Keyboard shortcuts
