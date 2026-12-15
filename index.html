@@ -114,7 +114,13 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #menu li.gh{min-height:28px;cursor:default;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
 #menu li.gh::before{display:none}
 .infold{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:14px}
-.infold select,dialog select{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 8px;font-size:14px;min-height:32px}
+#menu .mv{display:inline-flex;gap:2px;margin-left:2px}
+#menu .mv button{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--mute);font-size:9px;line-height:1;cursor:pointer;padding:0}
+#menu .mv button:hover:not(:disabled){color:var(--red);border-color:var(--red)}#menu .mv button:disabled{opacity:.3;cursor:default}
+.addcard{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.addcard input{flex:1 1 200px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font-size:16px}
+.foot{max-width:900px;margin:0 auto;padding:18px 20px 32px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}.foot a{color:var(--slate)}
+#fold,.infold select,dialog select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
+.infold select,dialog select{border:1px solid var(--line);border-radius:8px;background-color:var(--card);color:var(--ink);padding:4px 8px;font-size:14px;min-height:32px}
 dialog select{width:100%;font-size:16px;min-height:42px;margin-bottom:10px}
 @media(max-width:600px){#fold{flex:1 1 100%;max-width:none;order:2}.pick{order:3;flex-basis:100%}}
 h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
@@ -147,7 +153,9 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
   <h3 id="listH">All terms</h3>
   <p class="hint">Click a term or definition to edit it. Drag ⋮⋮ to reorder.</p>
   <ol id="list"></ol>
+  <form id="addForm" class="addcard" autocomplete="off"><input id="aTerm" placeholder="New term" aria-label="New term"><input id="aDef" placeholder="Definition" aria-label="New definition"><button class="btn on" type="submit">+ Add card</button></form>
 </main>
+<footer class="foot">© 2026 Caedmon Julian. All rights reserved. · <a href="https://github.com/NinjaCad/flashcards" target="_blank" rel="noopener">GitHub</a></footer>
 <section id="files" hidden>
   <h2>MA231 Linear Algebra</h2>
   <p>Everything opens from Google Drive and is private to you.</p>
@@ -161,10 +169,10 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
 <dialog id="dlg">
   <form id="form" method="dialog">
     <h2>New set</h2>
-    <p>In Quizlet, open your set, choose ⋯ then Export, and paste the text here. One card per line, with a tab between term and definition.</p>
+    <p>Only a name is needed. You can add cards later under "All terms", or paste them here now, one card per line, as <b>term - definition</b>. Quizlet exports with a tab work too.</p>
     <input id="nName" placeholder="Set name" required>
     <select id="nFold" aria-label="Folder for the new set"></select>
-    <textarea id="nText" placeholder="term&#9;definition"></textarea>
+    <textarea id="nText" placeholder="Optional, for example:&#10;Kernel - the set of vectors that map to 0&#10;Rank - the dimension of the column space"></textarea>
     <div class="err" id="nErr"></div>
     <div class="grp" style="justify-content:flex-end"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn on" type="submit">Save set</button></div>
   </form>
@@ -224,7 +232,7 @@ let folders=load("fc-folders",null);if(!Array.isArray(folders)){folders=[{id:"f-
 const fOf=s=>{const m=st.folderOf||{};const f=s.id in m?m[s.id]:(s.folder||"");return folders.some(x=>x.id===f)?f:""};
 const fName=id=>(folders.find(x=>x.id===id)||{}).name||"No folder";
 let order=[],pos=0,flipped=false,answerFirst=false,onlyLearning=false;
-const seedSet=S=>{const e=(st.edits||{})[S.id]||{};return {...S,cards:S.cards.map((c,i)=>Array.isArray(e[i])?e[i]:c)}};
+const seedSet=S=>{const e=(st.edits||{})[S.id]||{},ad=(st.added||{})[S.id]||[];return {...S,cards:[...S.cards,...ad].map((c,i)=>Array.isArray(e[i])?e[i]:c)}};
 const isSeed=id=>SEEDS.some(S=>S.id===id);
 const sets=()=>[...SEEDS.map(seedSet),...user];
 const cur=()=>sets().find(s=>s.id===st.set)||sets()[0];
@@ -250,9 +258,9 @@ function render(skipList){
   $("ctl").style.display=n&&pos<n?"":"none";
   if(!n||pos>=n){
     $("prog").style.width="100%";
-    $("view").innerHTML=`<div class="done"><h2>${n?"Round done":"Nothing left to learn"}</h2><p>${nKnown()} of ${s.cards.length} marked known.</p><button class="btn on" id="again">Study again</button> <button class="btn" id="all">Study all cards</button></div>`;
-    $("again").onclick=()=>{build(false);render()};
-    $("all").onclick=()=>{onlyLearning=false;$("only").classList.remove("on");build(false);render()};
+    $("view").innerHTML=`<div class="done"><h2>${!s.cards.length?"No cards yet":n?"Round done":"Nothing left to learn"}</h2>${s.cards.length?`<p>${nKnown()} of ${s.cards.length} marked known.</p><button class="btn on" id="again">Study again</button> <button class="btn" id="all">Study all cards</button>`:`<p>Add your first card with the term and definition boxes at the bottom of the page.</p>`}</div>`;
+    if($("again"))$("again").onclick=()=>{build(false);render()};
+    if($("all"))$("all").onclick=()=>{onlyLearning=false;$("only").classList.remove("on");build(false);render()};
   }else{
     const i=order[pos],[q,a]=s.cards[i],k=known()[i];
     const f=answerFirst?[a,"Definition"]:[q,"Term"],b=answerFirst?[q,"Term"]:[a,"Definition"];
@@ -293,6 +301,9 @@ $("shuf").onclick=()=>{build(true);render()};
 $("swap").onclick=()=>{answerFirst=!answerFirst;$("swap").classList.toggle("on",answerFirst);flipped=false;render()};
 $("only").onclick=()=>{onlyLearning=!onlyLearning;$("only").classList.toggle("on",onlyLearning);build(false);render()};
 let act=-1;
+function setCmp(a,b){const O=st.setOrder||[],x=O.indexOf(a.id),y=O.indexOf(b.id);if(x>=0&&y>=0)return x-y;if(x>=0!==y>=0)return x>=0?-1:1;return ((a.rank??5)-(b.rank??5))||a.name.localeCompare(b.name)}
+function moveSet(id,d){const all=sets().sort(setCmp),me=all.find(x=>x.id===id),g=all.filter(x=>fOf(x)===fOf(me)),i=g.indexOf(me),j=i+d;if(j<0||j>=g.length)return;
+  const a=all.indexOf(g[i]),b=all.indexOf(g[j]);[all[a],all[b]]=[all[b],all[a]];st.setOrder=all.map(x=>x.id);save("fc-state",st);drawChips()}
 function drawFolders(){
   const F=st.fold||"all",unf=sets().some(x=>!fOf(x));
   $("fold").innerHTML=`<option value="all">All folders</option>`+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+(unf||F==="none"?`<option value="none">No folder</option>`:"")+`<option value="+new">+ New folder…</option>`;
@@ -306,12 +317,12 @@ function drawChips(){
   const c=cur();$("pickName").textContent=c.name;$("pickCt").textContent=c.cards.length;
   const q=$("q").value.trim().toLowerCase(),srt=$("sort").value,F=$("fold").value;
   let l=sets().filter(x=>x.name.toLowerCase().includes(q)&&(F==="all"||(F==="none"?!fOf(x):fOf(x)===F)));
-  l.sort(srt==="size"?(a,b)=>b.cards.length-a.cards.length:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):(a,b)=>((a.rank??5)-(b.rank??5))||a.name.localeCompare(b.name));
+  l.sort(srt==="size"?(a,b)=>b.cards.length-a.cards.length:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):setCmp);
   let groups=[[null,l]];
   if(F==="all"){groups=[...folders.map(f=>[f.name,l.filter(x=>fOf(x)===f.id)]),["No folder",l.filter(x=>!fOf(x))]].filter(g=>g[1].length)}
   const n=groups.reduce((t,g)=>t+g[1].length,0);if(act>=n)act=n-1;
   let k=0,h="";
-  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.cards.length}</span></li>`;k++}}
+  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.cards.length}</span><span class="mv"><button type="button" tabindex="-1" data-mv="-1" aria-label="Move ${esc(x.name)} up"${xs[0]===x?" disabled":""}>▲</button><button type="button" tabindex="-1" data-mv="1" aria-label="Move ${esc(x.name)} down"${xs[xs.length-1]===x?" disabled":""}>▼</button></span></li>`;k++}}
   $("menu").innerHTML=(n?h:`<li class="none">${F==="all"||q?"No sets match":"No sets in this folder yet"}</li>`)+'<li class="newset" role="presentation"><button type="button" id="newBtn">+ New set</button></li>';
   $("menu").setAttribute("aria-activedescendant",act>=0&&n?"opt"+act:"");
 }
@@ -324,7 +335,7 @@ $("setFold").onchange=()=>{const s=cur();(st.folderOf||(st.folderOf={}))[s.id]=$
 function openMenu(o){const m=$("menu");if(o===!m.hidden)return;m.hidden=!o;$("pickBtn").setAttribute("aria-expanded",o);if(o){const opts=[...m.querySelectorAll("[role=option]")];act=Math.max(0,opts.findIndex(x=>x.dataset.id===st.set));drawChips();const a=$("opt"+act);a&&a.scrollIntoView({block:"nearest"})}else act=-1}
 function pick(id){st.set=id;save("fc-state",st);openMenu(false);build(false);render();if(view==="files")show("study")}
 $("pickBtn").onclick=()=>{openMenu($("menu").hidden);if(!$("menu").hidden)$("menu").focus()};
-$("menu").onclick=e=>{if(e.target.closest("#newBtn")){openMenu(false);newSet();return}const o=e.target.closest("[role=option]");if(o)pick(o.dataset.id)};
+$("menu").onclick=e=>{const mv=e.target.closest("[data-mv]");if(mv){e.stopPropagation();moveSet(mv.closest("[role=option]").dataset.id,+mv.dataset.mv);return}if(e.target.closest("#newBtn")){openMenu(false);newSet();return}const o=e.target.closest("[role=option]");if(o)pick(o.dataset.id)};
 $("menu").onmousemove=e=>{const o=e.target.closest("[role=option]");if(!o)return;const k=+o.id.slice(3);if(k!==act){act=k;drawChips()}};
 function menuKeys(e){
   const m=$("menu"),n=m.querySelectorAll("[role=option]").length;
@@ -338,13 +349,19 @@ $("menu").addEventListener("keydown",menuKeys);$("pickBtn").addEventListener("ke
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".pick")&&e.target!==$("q")&&e.target!==$("sort"))openMenu(false)});
 $("q").oninput=()=>{act=0;if($("q").value)openMenu(true);drawChips()};$("q").onfocus=()=>{if($("q").value)openMenu(true)};
 $("sort").onchange=drawChips;
+function splitCard(l){let m=/\t/.exec(l)||/\s[-–—]\s/.exec(l)||/\s?[–—]\s?/.exec(l)||/:\s/.exec(l);if(!m)return null;const q=l.slice(0,m.index).trim(),a=l.slice(m.index+m[0].length).trim();return q&&a?[q,a]:null}
 const newSet=()=>{if(view==="files")show("study");$("nErr").textContent="";const F=st.fold||"all";$("nFold").value=folders.some(f=>f.id===F)?F:F==="none"?"":fOf(cur());$("dlg").showModal()};
+$("addForm").onsubmit=e=>{e.preventDefault();const q=$("aTerm").value.trim(),a=$("aDef").value.trim();if(!q||!a){toast("Add both a term and a definition");(q?$("aDef"):$("aTerm")).focus();return}
+  const s=cur();if(isSeed(s.id)){const A=(st.added||(st.added={}));(A[s.id]||(A[s.id]=[])).push([q,a])}else{const u=user.find(x=>x.id===s.id);u.cards.push([q,a]);save("fc-sets",user)}
+  const o=(st.order||{})[s.id];if(Array.isArray(o))o.push(s.cards.length);save("fc-state",st);$("aTerm").value="";$("aDef").value="";build(false);render();$("aTerm").focus();toast("Card added")};
 $("cancel").onclick=()=>$("dlg").close();
 $("form").onsubmit=e=>{
   e.preventDefault();
   const name=$("nName").value.trim();
-  const cards=$("nText").value.split(/\r?\n/).map(l=>{const t=l.indexOf("\t");return t<0?null:[l.slice(0,t).trim(),l.slice(t+1).trim()]}).filter(c=>c&&c[0]&&c[1]);
-  if(!name||!cards.length){$("nErr").textContent="Add a name and at least one line with a tab between term and definition.";return}
+  const lines=$("nText").value.split(/\r?\n/).filter(l=>l.trim());
+  const cards=lines.map(splitCard).filter(Boolean);
+  if(!name){$("nErr").textContent="Give the set a name.";return}
+  if(cards.length<lines.length){$("nErr").textContent=`${lines.length-cards.length} line(s) have no separator. Write each card as term - definition, or leave the box empty.`;return}
   const s={id:"u"+Date.now(),name,cards,folder:$("nFold").value};user.push(s);save("fc-sets",user);st.set=s.id;save("fc-state",st);
   $("nName").value="";$("nText").value="";$("dlg").close();build(false);render();
 };

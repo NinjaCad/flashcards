@@ -9,7 +9,8 @@ A clean, minimal flashcard study site, a lightweight take on Quizlet. It's one s
 - **Flip cards** with a 3D flip. True/False answers show large, colored True or False text, plus a short explanation of why. False answers also show the corrected "true version" of the statement.
 - **Track progress.** Mark each card *Know it* (green ✓) or *Still learning* (blue ↻). A progress bar and counts show how far along you are, and *Restart* clears the marks.
 - **Study modes:** shuffle, show the answer first, or study only the cards you're still learning.
-- **Folders and sets.** Pick a folder and a set from the top bar. You can make new folders, move a set into a folder, and add a set by pasting text exported from Quizlet (one card per line, with a tab between term and definition).
+- **Folders and sets.** Pick a folder and a set from the top bar. Make new folders, move a set into a folder, and reorder sets inside a folder with the ▲ ▼ buttons in the set menu.
+- **Make sets easily.** A new set needs only a name. Add cards one at a time with the term and definition boxes under the card list, or paste lines written as `term - definition` (tab-separated Quizlet exports work too).
 - **Edit in place.** Click any term or definition in the "All terms" list to change it, and drag the ⋮⋮ handle to reorder cards.
 - **Course files.** A second tab links to course materials (syllabus, lecture slides, test solutions and textbook) stored in Google Drive. All files live in one private Google Drive folder, so only the owner can open them.
 
