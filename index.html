@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%2315803d%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22m18%2014%204%204-4%204%22/%3E%3Cpath%20d%3D%22m18%202%204%204-4%204%22/%3E%3Cpath%20d%3D%22M2%2018h1.973a4%204%200%200%200%203.3-1.7l5.454-7.6a4%204%200%200%201%203.3-1.7H22%22/%3E%3Cpath%20d%3D%22M2%206h1.972a4%204%200%200%201%203.6%202.2%22/%3E%3Cpath%20d%3D%22M22%2018h-6.041a4%204%200%200%201-3.3-1.8l-.359-.45%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="A minimal flashcard study page. Flip a card to see its answer, step forward and back, shuffle, and track which cards you know, with keyboard shortcuts. A second view lists course files: syllabus, test solutions, textbook and lecture slides as links. Clean white layout with one large card in the middle, similar to Quizlet's flashcard mode. You can paste in your own sets as tab-separated term and definition lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0ba);--line:light-dark(#dde3e7,#24333b);--panel:light-dark(#e3ecf0,#182730);--card:light-dark(#ffffff,#15232b);--red:light-dark(#15803d,#4ade80);--slate:light-dark(#2e6f8e,#7fb8d4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+header{border-top:6px solid var(--red);padding:18px 20px 0;max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font:600 clamp(28px,5vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.sets{display:flex;gap:8px;align-items:center}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;max-width:60vw}
+main{max-width:900px;margin:0 auto;padding:16px 20px 40px}
+.bar{height:4px;background:var(--panel);border-radius:4px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--slate);transition:width .25s}
+.stage{perspective:1600px}
+.card{position:relative;width:100%;height:clamp(300px,52vh,440px);cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1);border:0;padding:0;background:none;display:block;text-align:center}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 10px 30px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:36px clamp(20px,5vw,56px);overflow:auto}
+.back{transform:rotateY(180deg);background:var(--panel)}
+.face small{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)}
+.face div{white-space:pre-line;font:500 clamp(20px,3.4vw,30px)/1.35 "Source Serif 4",Georgia,serif;max-width:40ch}
+.face div.long{font-size:clamp(17px,2.4vw,22px);text-align:left}
+.face p.fix.sm{font-size:clamp(14px,1.9vw,17px)}.face p.tv{margin-top:10px;color:var(--mute)}.face p.tv b{color:var(--ink);font-weight:600}
+.face{overflow-y:auto;justify-content:safe center}
+.face p.fix{margin:14px 0 0;max-width:46ch;font:500 clamp(15px,2.2vw,19px)/1.45 "Source Serif 4",Georgia,serif;color:var(--ink);white-space:pre-line}
+.face div.tf{font:600 clamp(40px,8vw,64px)/1 Inter,sans-serif}
+.tf.True{color:var(--slate)}.tf.False{color:var(--red)}
+.mark{position:absolute;top:12px;right:16px;font-size:13px;color:var(--red);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--mute)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.know{border-color:var(--red);color:var(--red)}
+.btn.learn{border-color:var(--slate);color:var(--slate)}
+.count{font-variant-numeric:tabular-nums;font-weight:600;min-width:64px;text-align:center}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.keys{color:var(--mute);font-size:13px;margin:14px 0 0;text-align:center}
+kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--card)}
+.done{text-align:center;padding:60px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.done h2{font:600 30px/1.1 "Source Serif 4",serif;margin:0 0 6px}
+h3{font:600 20px/1.2 "Source Serif 4",serif;margin:40px 0 10px}
+ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 10px}
+#list [contenteditable]{border-radius:6px;padding:2px 4px;margin:-2px -4px;outline:none;cursor:text}
+#list [contenteditable]:hover{background:var(--panel)}
+#list [contenteditable]:focus{background:var(--card);box-shadow:0 0 0 2px var(--slate)}
+li b{font-weight:500}li span{white-space:pre-line;color:var(--mute)}
+li.k b::before{content:"✓ ";color:var(--red);font-weight:700}li.l b::before{content:"↻ ";color:var(--slate);font-weight:700}
+@media(max-width:600px){li{grid-template-columns:1fr;gap:2px}.keys{display:none}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);width:min(640px,94vw);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{font:600 24px/1.1 "Source Serif 4",serif;margin:0 0 6px}
+dialog p{color:var(--mute);font-size:14px;margin:0 0 12px}
+dialog input,dialog textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;font-size:16px;margin-bottom:10px}
+dialog textarea{height:220px;resize:vertical;font-size:14px}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+nav{max-width:900px;margin:0 auto;padding:16px 20px 16px;display:flex;gap:10px}
+nav button{cursor:pointer;background:none;min-width:120px;justify-content:center;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;border:1px solid var(--line)}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#files{max-width:900px;margin:0 auto;padding:6px 20px 48px;border-top:6px solid var(--red)}
+#files h2{font:600 clamp(28px,5vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:10px 0 4px}
+#files>p{color:var(--mute);font-size:14px;margin:0 0 8px}
+.fl{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.fl li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;grid-template-columns:none}
+.fl a{color:var(--ink);font-weight:500;text-decoration-color:var(--slate);text-underline-offset:3px}
+.fl em{font-style:normal;color:var(--mute);font-size:14px}
+.pg{display:flex;gap:6px;flex-wrap:wrap}.pg a{display:inline-flex;min-width:36px;min-height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px}
+.ppt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ppt a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);background:var(--card)}
+.ppt a:hover,.pg a:hover{border-color:var(--slate)}
+.ppt b{display:block;font:600 20px/1.1 "Source Serif 4",serif}.ppt span{font-size:13px;color:var(--mute)}
+.mark.lrn{color:var(--slate)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#setbar{background:var(--panel);border-bottom:1px solid var(--line)}
+.sb{max-width:900px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sb input,.sb select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.sb input{width:120px}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--red);margin-right:auto}.brand b{font:600 20px/1 "Source Serif 4",Georgia,serif;color:var(--ink)}
+#list li{grid-template-columns:32px minmax(0,1fr) minmax(0,1.4fr);align-items:start;background:var(--bg)}
+.grip{cursor:grab;touch-action:none;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;border:0;background:none;min-height:32px;user-select:none}
+#list li.drag{opacity:.9;box-shadow:0 8px 24px -12px rgba(0,0,0,.45);border-radius:10px;position:relative;z-index:2}
+#list li.drag .grip{cursor:grabbing}
+@media(max-width:600px){#list li{grid-template-columns:32px minmax(0,1fr)}#list li span{grid-column:2}}
+.pick{position:relative;flex:0 1 260px;min-width:0}
+#pickBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
+#pickBtn:hover,#pickBtn[aria-expanded=true]{border-color:var(--red)}
+#pickBtn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pickBtn .ct,#menu .ct{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#pickBtn svg{flex:none;transition:transform .15s}#pickBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#menu{position:absolute;top:calc(100% + 6px);right:0;width:max(100%,340px);max-width:calc(100vw - 24px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);max-height:min(60vh,420px);overflow-y:auto}
+#menu li{color:var(--ink);display:flex;gap:8px;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer}
+#menu li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu li.act{background:color-mix(in srgb,var(--red) 12%,transparent)}
+#menu li[aria-selected=true]{font-weight:600}#menu li[aria-selected=true]::before{content:"✓";color:var(--red);width:14px}
+#menu li:not([aria-selected=true])::before{content:"";width:14px}
+#menu li.newset{border-top:1px solid var(--line);margin-top:4px;padding:4px 0 0;cursor:default;min-height:0}#menu li.newset::before{display:none}
+#newBtn{width:100%;min-height:38px;border:0;border-radius:8px;background:none;color:var(--red);font:600 14px Inter,sans-serif;text-align:left;padding:0 10px;cursor:pointer}#newBtn:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+#menu .none{color:var(--mute);cursor:default}
+.sb .btn{min-height:40px}
+#fold{max-width:130px}#sort{width:96px}
+#menu li.gh{min-height:28px;cursor:default;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
+#menu li.gh::before{display:none}
+.infold{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:14px}
+.infold select,dialog select{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 8px;font-size:14px;min-height:32px}
+dialog select{width:100%;font-size:16px;min-height:42px;margin-bottom:10px}
+@media(max-width:600px){#fold{flex:1 1 100%;max-width:none;order:2}.pick{order:3;flex-basis:100%}}
+h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="setbar"><div class="sb">
+  <span class="brand"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg><b>Flashcards</b></span>
+  <input id="q" type="hidden" value="">
+  <select id="sort" hidden><option value="az">A–Z</option></select>
+  <select id="fold" aria-label="Folder"></select>
+  <div class="pick"><button type="button" id="pickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span class="nm" id="pickName"></span><span class="ct" id="pickCt"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul id="menu" role="listbox" aria-label="Sets" tabindex="-1" hidden></ul></div>
+  </div></div>
+<nav><button type="button" id="tStudy">Flashcards</button><button type="button" id="tFiles">Course files</button></nav>
+<header>
+  <div><h1 id="title">Flashcards</h1><p id="sub"></p></div>
+  <label class="infold">Folder <select id="setFold" aria-label="Move this set to a folder"></select></label>
+</header>
+<main id="study">
+  <div class="bar"><i id="prog"></i></div>
+  <div id="view"></div>
+  <div class="controls" id="ctl">
+    <div class="grp"><button class="btn" id="shuf" title="Shuffle (S)">Shuffle</button><button class="btn" id="swap" title="Show answer side first (D)">Answer first</button><button class="btn" id="only" title="Only cards you're still learning">Still learning only</button><button class="btn" id="rst" title="Restart (R)">Restart</button></div>
+    <div class="grp"><button class="btn" id="prev" aria-label="Previous card (←)">←</button><span class="count" id="count"></span><button class="btn" id="next" aria-label="Next card (→)">→</button></div>
+    <div class="grp"><button class="btn learn" id="learn" title="Still learning (1)">Still learning</button><button class="btn know" id="know" title="Know it (2)">Know it</button></div>
+  </div>
+  <p class="keys"><kbd>Space</kbd> flip · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>1</kbd> still learning · <kbd>2</kbd> know it · <kbd>S</kbd> shuffle · <kbd>D</kbd> answer first · <kbd>R</kbd> restart</p>
+  <h3 id="listH">All terms</h3>
+  <p class="hint">Click a term or definition to edit it. Drag ⋮⋮ to reorder.</p>
+  <ol id="list"></ol>
+</main>
+<section id="files" hidden>
+  <h2>MA231 Linear Algebra</h2>
+  <p>Everything opens from Google Drive. The syllabus is in a folder anyone with the link can view; slides, solutions and the textbook stay private to you.</p>
+  <h3>Shared folder</h3><ol class="fl" id="fShared"></ol>
+  <h3>Syllabus</h3><ol class="fl" id="fSyl"></ol>
+  <h3>Test solutions <a class="fold" href="https://drive.google.com/drive/folders/1KsGMCmB8fh-ovPrXfQ1b3qKxbrZ3Jck9" target="_blank" rel="noopener">Open folder</a></h3><ol class="fl" id="fSol"></ol>
+  <h3>Textbook</h3><ol class="fl" id="fBook"></ol>
+  <h3>Lecture slides <a class="fold" href="https://drive.google.com/drive/folders/1lteJH5fE6UPFDYlVFXyWw9KZ0BFX_PvR" target="_blank" rel="noopener">Open folder</a></h3><div class="ppt" id="fPpt"></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2>New set</h2>
+    <p>In Quizlet, open your set, choose ⋯ then Export, and paste the text here. One card per line, with a tab between term and definition.</p>
+    <input id="nName" placeholder="Set name" required>
+    <select id="nFold" aria-label="Folder for the new set"></select>
+    <textarea id="nText" placeholder="term&#9;definition"></textarea>
+    <div class="err" id="nErr"></div>
+    <div class="grp" style="justify-content:flex-end"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn on" type="submit">Save set</button></div>
+  </form>
+</dialog>
+<dialog id="fdlg">
+  <form id="fform" method="dialog">
+    <h2>New folder</h2>
+    <p>Folders group your sets. You can move any set into it from the Folder menu under the set's title.</p>
+    <input id="fName" placeholder="Folder name" required maxlength="60">
+    <div class="err" id="fErr"></div>
+    <div class="grp" style="justify-content:flex-end"><button class="btn" type="button" id="fCancel">Cancel</button><button class="btn on" type="submit">Create folder</button></div>
+  </form>
+</dialog>
+<script>
+{
+const ALL=[
+["The product of nonsingular matrices is sometimes singular", "False\nIf A and B are nonsingular, (AB)⁻¹ = B⁻¹A⁻¹ exists, and det(AB) = det(A)det(B) ≠ 0. So the product is always nonsingular."],
+["All elementary matrices have determinants +/- 1", "False\nAn elementary matrix that scales a row by k has determinant k. Row swaps give −1, and adding a multiple of one row to another gives 1."],
+["All singular matrices reduce to the identity matrix", "False\nA singular matrix has det A = 0, so it row-reduces to a matrix with a zero row, never to I. Only nonsingular matrices reduce to I."],
+["There is only one way to solve for the inverse of a matrix", "False\nThere are several ways. You can row-reduce [A | I] to [I | A⁻¹], use the adjoint, A⁻¹ = adj(A)/det(A), or use the 2×2 formula."],
+["A homogeneous system always has the trivial solution", "True\nx = 0 always satisfies Ax = 0, so a homogeneous system always has at least the trivial solution."],
+["We can determine what type of solution the system Ax=b and Ax=0 has by calculating the determinant of A, if A is a square matrix", "True\nIf det A ≠ 0, Ax = b has exactly one solution and Ax = 0 has only the trivial one. If det A = 0, Ax = 0 has nontrivial solutions, and Ax = b has none or infinitely many."],
+["A matrix that can be expressed as the product of elementary matrices can always be row-reduced to the identity matrix", "True\nA product of elementary matrices is nonsingular, and every nonsingular matrix row-reduces to I."],
+["A skew symmetric matrix is a matrix of the form A^T = -A", "True\nThat is the definition: A is skew-symmetric when Aᵀ = −A. Its diagonal entries must be 0."],
+["Any set of n linearly independent vectors from a vector space with dimension n, is a basis for that space", "True\nIn a space of dimension n, any n linearly independent vectors automatically span it, so they form a basis."],
+["P₄ is a vector space with dimension 4", "False\nP₄ has dimension 5. Its standard basis is {1, t, t², t³, t⁴}. In general, dim Pₙ = n + 1."],
+["If 2 vectors u₁ and u₂ from R⁴ are linearly independent, then there is a basis for R⁴ holding u₁ and u₂", "True\nAny linearly independent set can be extended to a basis. Add one vector from R⁴ outside span{u₁, u₂}, then one more outside the span of those three."],
+["A subset of a vector space must be a vector subspace", "False\nA subset is a subspace only if it's nonempty and closed under addition and scalar multiplication. For example, {(1, 1)} is a subset of R² but not a subspace."],
+["For a singular matrix, the null space is not a subspace", "False\nThe null space of any matrix is a subspace, because A·0 = 0, A(u + v) = Au + Av and A(cu) = cAu. Being singular only means the null space contains more than 0."],
+["If a set of vectors span a vector space V, a subset of those vectors must be a basis for the vector space V", "True\nA spanning set can be trimmed to a basis by removing vectors that are combinations of the others. The vectors left still span V and are linearly independent."],
+["Kernal","The kernel is the set of all input vectors that a linear transformation maps to the zero vector.\n- Find it by solving Ax = 0."],
+["Range","The range is the set of all possible output vectors of a linear transformation.\n- Find it by identifying the pivot columns of the original matrix."],
+["Rank","The rank is the dimension of the range, or the number of pivot columns in a matrix.\n- Rank = number of pivots."],
+["Nullity","The nullity is the dimension of the kernel, or the number of free variables in a matrix.\n- Nullity = number of free variables."],
+["Orthogonal","A set of vectors is orthogonal if every pair of distinct vectors has an inner product (dot product) equal to zero."],
+["Orthonormal","The vectors are orthogonal (perpendicular to each other). Every vector has a length (magnitude) of 1."],
+["Basis","Linearly independent: No vector can be written as a combination of the others. Spans the space: Every vector in the space can be made from a combination of the basis vectors."],
+["Onto","If there is a pivot in every row."],
+["invertible","A matrix is invertible if you can find another matrix A^-1 that reverses its effect.\n- Determinant is NOT zero."],
+["Singular","A matrix is singular if it does NOT have an inverse.\n- Determinant equals zero."],
+["One to one","There is a pivot in every column."]];
+const DT=[["Square matrix", "An n×n matrix."], ["Identity matrix", "Iₙ: ones on the main diagonal, zeros elsewhere."], ["Diagonal matrix", "A square matrix whose off-diagonal entries are all zero."], ["Upper / lower triangular", "All entries below / above the main diagonal are zero."], ["Symmetric / skew-symmetric", "Symmetric: Aᵀ = A.\nSkew-symmetric: Aᵀ = −A."], ["Elementary matrix", "The result of applying one elementary row operation to the identity matrix."], ["Inverse", "A⁻¹ is the matrix with AA⁻¹ = A⁻¹A = I."], ["Nonsingular", "Has an inverse. Equivalent conditions:\n- A is square and det A ≠ 0\n- A row-reduces to I\n- A is a product of elementary matrices\n- Ax = 0 has only the trivial solution"], ["Singular", "Has no inverse (det A = 0)."], ["Coefficient matrix", "The coefficients of a linear system Ax = b."], ["Augmented matrix", "The coefficient matrix with the constants appended, [A | b]."], ["Homogeneous system", "Ax = 0 (all constants zero).\nThe trivial solution is x = 0; a nontrivial solution is any x ≠ 0."], ["Row-echelon form", "(1) Each nonzero row starts with a leading 1\n(2) Each leading 1 is to the right of the one above\n(3) Entries below each leading 1 are zero\n(4) Zero rows are at the bottom"], ["Reduced row-echelon form", "Row-echelon form where each leading 1 is the only nonzero entry in its column."], ["Determinant", "A signed sum of products of entries, one from each row and column.\n- 2×2: (main diagonal product) − (other diagonal product)\n- 3×3: (sum of the 3 forward diagonal products) − (sum of the 3 backward diagonal products)\n- Larger: cofactor expansion"], ["Cofactor expansion", "Along row i: det A = Σⱼ aᵢⱼ(−1)ⁱ⁺ʲ Mᵢⱼ, where Mᵢⱼ is the determinant of A with row i and column j deleted. Any row or column works."], ["Cramer's rule", "(det A ≠ 0): xᵢ = det(Aᵢ) / det(A), where Aᵢ is A with column i replaced by b."], ["Vector", "An element of a vector space (a number, tuple, polynomial, matrix, …)."], ["Vector space", "A set V with addition and scalar multiplication such that, for all u, v, w in V and scalars c, d:\n- Closure: u + v and cu are in V\n- u + v = v + u;  u + (v + w) = (u + v) + w\n- Zero vector exists: u + 0 = u;  each u has −u with u + (−u) = 0\n- c(u + v) = cu + cv;  (c + d)u = cu + du\n- c(du) = (cd)u;  1u = u"], ["Th. 4.2", "In any vector space, 0u = 0 and c0 = 0. If either fails, the set is not a vector space."], ["Subspace", "A subset of a vector space that is itself a vector space.\nCheck: nonempty, closed under u + v, closed under cu."], ["Pₙ", "All polynomials of degree ≤ n (including the zero polynomial)."], ["Linear combination", "v = a₁v₁ + a₂v₂ + … + aₖvₖ"], ["Span", "The set of all linear combinations of a given set of vectors."], ["Linearly dependent", "a₁v₁ + … + aₖvₖ = 0 has a solution with not all aᵢ zero (some vector is a combination of the others)."], ["Linearly independent", "a₁v₁ + … + aₖvₖ = 0 only when all aᵢ = 0 (only the trivial solution)."], ["Basis", "A set that spans V and is linearly independent."], ["Dimension", "The dimension of V is the number of vectors in a basis."], ["Ordered basis", "A basis in which the order of the vectors matters."], ["Coordinate vector", "[v]_S is the column of coefficients a₁, …, aₙ where v = a₁s₁ + … + aₙsₙ for the ordered basis S."], ["Transition matrix", "From S to T: the matrix P with [v]_T = P[v]_S. Its columns are [sⱼ]_T."], ["Null space", "Of A: {x : Ax = 0}."], ["Row / column space", "The span of the rows / columns of a matrix."], ["Rank", "dim of the row space = dim of the column space = number of nonzero rows in row-echelon form."], ["Nullity", "The dimension of the null space."], ["Th. 4.19", "If A is m×n, then rank A + nullity A = n."], ["Inner product", "(u, v): a real-valued operation such that:\n- (u, u) ≥ 0, and (u, u) = 0 iff u = 0\n- (u, v) = (v, u)\n- (u + v, w) = (u, w) + (v, w)\n- (cu, v) = c(u, v)"], ["Inner product space", "A vector space with an inner product defined."], ["Length", "‖u‖ = √(u, u)"], ["Orthogonal", "(u, v) = 0"], ["Orthonormal set", "Vectors that are pairwise orthogonal and each of length 1."], ["Linear transformation", "L: V → W (vector spaces) with L(u + v) = L(u) + L(v) and L(cu) = cL(u)."], ["Th. 6.1", "If L(0) ≠ 0, then L is not linear."], ["One-to-one (1-1)", "L(v₁) = L(v₂) implies v₁ = v₂."], ["Kernel", "ker L = {v in V : L(v) = 0}."], ["Th. 6.4", "L is 1-1 iff ker L = {0}."], ["Range", "range L = {L(v) : v in V}, the set of all outputs."], ["Onto", "L is onto if range L = W."], ["Cor. 6.2", "If dim V = dim W, then L is 1-1 iff L is onto."], ["Th. 6.8", "If dim V = dim W, then L is 1-1 iff L maps a basis of V to a basis of W."], ["Standard matrix", "The matrix A with L(x) = Ax. Its columns are L(e₁), …, L(eₙ), the images of the natural basis."], ["Matrix of L w.r.t. ordered bases S (in V), T (in W)", "The matrix A with [L(x)]_T = A[x]_S. Its columns are [L(sⱼ)]_T."], ["Similar matrices", "A and B are similar if B = P⁻¹AP for some nonsingular P."], ["Eigenvalue", "λ: a scalar for which some nonzero x satisfies L(x) = λx (for a matrix, Ax = λx).\nEigenvalues may be zero; eigenvectors may not."], ["Eigenvector", "A nonzero x with L(x) = λx."], ["Eigenspace", "The eigenvectors for λ, together with 0. We usually report a basis of it."], ["Characteristic polynomial", "det(λIₙ − A)"], ["Th. 7.1", "The eigenvalues of A are the roots of its characteristic polynomial."], ["Finding eigenvectors", "For each eigenvalue λ, solve (λIₙ − A)x = 0. The nontrivial solutions are the eigenvectors for λ."], ["Diagonalizable", "L is diagonalizable if some basis S represents L by a diagonal matrix D.\nFor a matrix: A is similar to a diagonal matrix."], ["Th. 7.3", "If D represents L w.r.t. S, the diagonal entries of D are the eigenvalues of L and S consists of eigenvectors. In A = PDP⁻¹, the columns of P are the eigenvectors."], ["Th. 7.4", "A is diagonalizable iff A has n linearly independent eigenvectors."], ["Th. 7.5", "If the n roots of the characteristic polynomial are distinct, then A is diagonalizable. (The converse is false.)"]];
+const T3=[["A set of three vectors in R³ that is linearly dependent spans R³.", "False\nThree linearly dependent vectors span at most a 2-dimensional space, so they can't span R³.\nTrue version: A set of three vectors in R³ that is linearly independent spans R³."], ["If a set of vectors is linearly independent, every subset of that set must also be linearly independent.", "True\nIf some subset were dependent, that same nontrivial combination equal to 0 would also make the whole set dependent."], ["If a matrix A has 5 columns and rank 3, the matrix can be nonsingular.", "False\nOnly a square matrix can be nonsingular, and a matrix with 5 columns and rank 3 isn't square with full rank.\nTrue version: An n×n matrix is nonsingular iff its rank is n."], ["For a matrix, the dimension of the column space always equals the dimension of the row space.", "True\nRow rank equals column rank for every matrix, square or rectangular. Both equal the rank, the number of leading 1s in row-echelon form."], ["Suppose L: V → W is a linear transformation. If L(u) = 0 for some nonzero vector u, L can be 1-1.", "False\nIf L(u) = 0 for a nonzero u, then L(u) = L(0) with u ≠ 0, so L is not 1-1. Equivalently, ker L ≠ {0}.\nTrue version: If L(u) = 0 for some nonzero u, L cannot be 1-1."], ["For a linear transformation L: V → W, the range of L is equal to W.", "False\nThe range is always a subspace of W, but it can be smaller. For example, L(x) = 0 has range {0}.\nTrue version: The range of L equals W only when L is onto."], ["For a vector space V, a basis must be a set of vectors from V that are orthonormal.", "False\nAny linearly independent spanning set is a basis. {(1, 0), (1, 1)} is a basis for R² but isn't orthonormal.\nTrue version: A basis must be a set of vectors from V that are linearly independent and span V."], ["An inner product only needs to be commutative.", "False\nSymmetry alone isn't enough. An inner product must also satisfy positivity, additivity and scalar multiplication.\nTrue version: An inner product must satisfy (u, u) ≥ 0 with (u, u) = 0 iff u = 0; (u, v) = (v, u); (u + v, w) = (u, w) + (v, w); (cu, v) = c(u, v)."], ["If 2 vectors u₁ and u₂ from R³ are linearly independent, then there is a basis for R³ holding u₁ and u₂.", "True\nAny linearly independent set can be extended to a basis. Add a vector outside span{u₁, u₂} and you get 3 independent vectors in R³, which form a basis."], ["The \"length\" of a vector in an inner product space can vary based on the inner product being used to calculate the length.", "True\nLength is defined as ‖u‖ = √(u, u), so changing the inner product can change the length. For example, (u, v) = 2u₁v₁ + u₂v₂ gives (1, 0) length √2."]];
+const SEEDS=[{id:"la-tf",folder:"f-la",rank:1,name:"True/False Questions",cards:[...ALL.slice(0,14),...T3]},{id:"la-def",folder:"f-la",rank:9,name:"Extra Set",cards:ALL.slice(14)},{id:"la-dt",folder:"f-la",rank:0,name:"Definitions & Theorems Handout",cards:DT}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let user=load("fc-sets",[]);
+let st=load("fc-state",{set:"la-tf",known:{}});
+if(st.set==="la-midterm-2"||(st.known&&st.known["la-midterm-2"])||(st.edits&&st.edits["la-midterm-2"])||(st.order&&st.order["la-midterm-2"])){
+  const O="la-midterm-2",sp=(m)=>{const a={},b={};for(const k in m||{}){const i=+k;if(i<14)a[i]=m[k];else b[i-14]=m[k]}return [a,b]};
+  for(const key of ["known","edits"]){if(st[key]&&st[key][O]){const [a,b]=sp(st[key][O]);st[key]["la-tf"]=a;st[key]["la-def"]=b;delete st[key][O]}}
+  if(st.order&&Array.isArray(st.order[O])){const o=st.order[O];st.order["la-tf"]=o.filter(i=>i<14);st.order["la-def"]=o.filter(i=>i>=14).map(i=>i-14);delete st.order[O]}
+  if(st.set===O)st.set="la-tf";save("fc-state",st)}
+let folders=load("fc-folders",null);if(!Array.isArray(folders)){folders=[{id:"f-la",name:"Linear Algebra"}];save("fc-folders",folders)}
+const fOf=s=>{const m=st.folderOf||{};const f=s.id in m?m[s.id]:(s.folder||"");return folders.some(x=>x.id===f)?f:""};
+const fName=id=>(folders.find(x=>x.id===id)||{}).name||"No folder";
+let order=[],pos=0,flipped=false,answerFirst=false,onlyLearning=false;
+const seedSet=S=>{const e=(st.edits||{})[S.id]||{};return {...S,cards:S.cards.map((c,i)=>Array.isArray(e[i])?e[i]:c)}};
+const isSeed=id=>SEEDS.some(S=>S.id===id);
+const sets=()=>[...SEEDS.map(seedSet),...user];
+const cur=()=>sets().find(s=>s.id===st.set)||sets()[0];
+const known=()=>st.known[cur().id]||(st.known[cur().id]={});
+function ord(){const n=cur().cards.length,o=(st.order||{})[cur().id];if(!Array.isArray(o)||new Set(o).size!==o.length||!o.every(i=>Number.isInteger(i)&&i>=0&&i<n))return [...Array(n).keys()];return o.length===n?o:[...o,...[...Array(n).keys()].filter(i=>!o.includes(i))]}
+function build(shuffle){
+  let idx=ord().slice();
+  if(onlyLearning)idx=idx.filter(i=>!known()[i]);
+  if(shuffle)for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  order=idx;pos=0;flipped=false;
+}
+function face(text,label){
+  const t=String(text).trim(),m=/^(true|false)\s*\n([\s\S]+)$/i.exec(t);
+  if(m){const w=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();const [why,tv]=m[2].trim().split(/\n?True version:\s*/);const lg=m[2].length>220?" sm":"";return `<small>${label}</small><div class="tf ${w}">${w}</div><p class="fix${lg}">${esc(why.trim())}</p>${tv?`<p class="fix tv${lg}"><b>True version:</b> ${esc(tv.trim())}</p>`:""}`}
+  const cls=/^(true|false)$/i.test(t)?"tf "+t[0].toUpperCase()+t.slice(1).toLowerCase():t.length>140?"long":"";
+  return `<small>${label}</small><div class="${cls}">${esc(t)}</div>`;
+}
+function render(skipList){
+  const s=cur();$("title").textContent=s.name;
+  $("sub").textContent=`${s.cards.length} cards · ${nKnown()} known`;
+  drawChips();
+  const n=order.length;
+  $("ctl").style.display=n&&pos<n?"":"none";
+  if(!n||pos>=n){
+    $("prog").style.width="100%";
+    $("view").innerHTML=`<div class="done"><h2>${n?"Round done":"Nothing left to learn"}</h2><p>${nKnown()} of ${s.cards.length} marked known.</p><button class="btn on" id="again">Study again</button> <button class="btn" id="all">Study all cards</button></div>`;
+    $("again").onclick=()=>{build(false);render()};
+    $("all").onclick=()=>{onlyLearning=false;$("only").classList.remove("on");build(false);render()};
+  }else{
+    const i=order[pos],[q,a]=s.cards[i],k=known()[i];
+    const f=answerFirst?[a,"Definition"]:[q,"Term"],b=answerFirst?[q,"Term"]:[a,"Definition"];
+    $("view").innerHTML=`<div class="stage"><button class="card${flipped?" flip":""}" id="card" aria-label="Flashcard, press to flip"><div class="face front">${face(...f)}${k===1?'<span class="mark">Known</span>':k===0?'<span class="mark lrn">Still learning</span>':""}</div><div class="face back">${face(...b)}</div></button></div>`;
+    $("card").onclick=flip;
+    $("count").textContent=`${pos+1} / ${n}`;
+    $("prog").style.width=((pos+1)/n*100)+"%";
+  }
+  if(!skipList)$("list").innerHTML=ord().map(i=>{const [q,a]=s.cards[i];return `<li data-i="${i}" class="${known()[i]===1?"k":known()[i]===0?"l":""}"><button type="button" class="grip" aria-label="Drag to reorder">⋮⋮</button><b contenteditable="plaintext-only" spellcheck="false" data-f="0" aria-label="Term, editable">${esc(q)}</b><span contenteditable="plaintext-only" spellcheck="false" data-f="1" aria-label="Definition, editable">${esc(a)}</span></li>`}).join("");
+  $("listH").textContent=`All terms (${s.cards.length})`;
+}
+function flip(){const c=$("card");if(!c)return;flipped=!flipped;c.classList.toggle("flip",flipped)}
+function go(d){if(!order.length)return;pos=Math.max(0,Math.min(order.length-(d>0?0:1),pos+d));if(pos<0)pos=0;flipped=false;render()}
+{let dl=null;
+const L0=$("list");
+L0.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(!g)return;e.preventDefault();dl=g.closest("li");dl.classList.add("drag");g.setPointerCapture(e.pointerId)});
+L0.addEventListener("pointermove",e=>{if(!dl)return;const y=e.clientY;for(const li of L0.children){if(li===dl)continue;const r=li.getBoundingClientRect();if(y>r.top&&y<r.bottom){L0.insertBefore(dl,y<r.top+r.height/2?li:li.nextSibling);break}}const m=40;if(y<m)scrollBy(0,-12);else if(y>innerHeight-m)scrollBy(0,12)});
+const end=()=>{if(!dl)return;dl.classList.remove("drag");dl=null;const o=[...L0.children].map(li=>+li.dataset.i);if(o.join()!==ord().join()){(st.order||(st.order={}))[cur().id]=o;save("fc-state",st);build(false);render();toast("Order saved")}};
+L0.addEventListener("pointerup",end);L0.addEventListener("pointercancel",end);
+L0.addEventListener("keydown",e=>{const g=e.target.closest(".grip");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();e.stopPropagation();const o=ord().slice(),i=+g.closest("li").dataset.i,p=o.indexOf(i),q=p+(e.key==="ArrowUp"?-1:1);if(q<0||q>=o.length)return;[o[p],o[q]]=[o[q],o[p]];(st.order||(st.order={}))[cur().id]=o;save("fc-state",st);build(false);render();L0.querySelector(`li[data-i="${i}"] .grip`).focus()});}
+$("list").addEventListener("keydown",e=>{const el=e.target;if(!el.isContentEditable)return;e.stopPropagation();if(e.key==="Escape"){el.textContent=el.dataset.orig??el.textContent;el.blur()}else if(e.key==="Enter"&&(el.dataset.f==="0"||!e.shiftKey)){e.preventDefault();el.blur()}});
+$("list").addEventListener("focusin",e=>{const el=e.target;if(el.isContentEditable)el.dataset.orig=el.innerText});
+$("list").addEventListener("focusout",e=>{const el=e.target;if(!el.isContentEditable)return;const v=el.innerText.replace(/\s+$/,"").replace(/^\s+/,"");const i=+el.closest("li").dataset.i,f=+el.dataset.f,s=cur();
+  if(!v){el.textContent=el.dataset.orig||"";toast("Can't be empty");return}
+  if(v===s.cards[i][f])return;
+  const pair=[...s.cards[i]];pair[f]=v;
+  if(isSeed(s.id)){const E=(st.edits||(st.edits={}));(E[s.id]||(E[s.id]={}))[i]=pair;save("fc-state",st)}
+  else{const u=user.find(x=>x.id===s.id);u.cards[i]=pair;save("fc-sets",user)}
+  render(true);toast("Saved")});
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1100)}
+const nKnown=()=>Object.values(known()).filter(x=>x===1).length;
+function mark(v){if(pos>=order.length)return;const i=order[pos];known()[i]=v?1:0;save("fc-state",st);toast(v?"Know it ✓":"Still learning");go(1)}
+function restart(){st.known[cur().id]={};save("fc-state",st);build(false);render();toast("Restarted, marks cleared")}
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("know").onclick=()=>mark(true);$("learn").onclick=()=>mark(false);
+$("rst").onclick=restart;
+$("shuf").onclick=()=>{build(true);render()};
+$("swap").onclick=()=>{answerFirst=!answerFirst;$("swap").classList.toggle("on",answerFirst);flipped=false;render()};
+$("only").onclick=()=>{onlyLearning=!onlyLearning;$("only").classList.toggle("on",onlyLearning);build(false);render()};
+let act=-1;
+function drawFolders(){
+  const F=st.fold||"all",unf=sets().some(x=>!fOf(x));
+  $("fold").innerHTML=`<option value="all">All folders</option>`+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+(unf||F==="none"?`<option value="none">No folder</option>`:"")+`<option value="+new">+ New folder…</option>`;
+  $("fold").value=[...$("fold").options].some(o=>o.value===F)?F:"all";
+  const opts=folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+`<option value="">No folder</option>`;
+  $("setFold").innerHTML=opts;$("setFold").value=fOf(cur());
+  $("nFold").innerHTML=opts;
+}
+function drawChips(){
+  drawFolders();
+  const c=cur();$("pickName").textContent=c.name;$("pickCt").textContent=c.cards.length;
+  const q=$("q").value.trim().toLowerCase(),srt=$("sort").value,F=$("fold").value;
+  let l=sets().filter(x=>x.name.toLowerCase().includes(q)&&(F==="all"||(F==="none"?!fOf(x):fOf(x)===F)));
+  l.sort(srt==="size"?(a,b)=>b.cards.length-a.cards.length:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):(a,b)=>((a.rank??5)-(b.rank??5))||a.name.localeCompare(b.name));
+  let groups=[[null,l]];
+  if(F==="all"){groups=[...folders.map(f=>[f.name,l.filter(x=>fOf(x)===f.id)]),["No folder",l.filter(x=>!fOf(x))]].filter(g=>g[1].length)}
+  const n=groups.reduce((t,g)=>t+g[1].length,0);if(act>=n)act=n-1;
+  let k=0,h="";
+  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.cards.length}</span></li>`;k++}}
+  $("menu").innerHTML=(n?h:`<li class="none">${F==="all"||q?"No sets match":"No sets in this folder yet"}</li>`)+'<li class="newset" role="presentation"><button type="button" id="newBtn">+ New set</button></li>';
+  $("menu").setAttribute("aria-activedescendant",act>=0&&n?"opt"+act:"");
+}
+$("fold").onchange=()=>{const v=$("fold").value;if(v==="+new"){$("fold").value=st.fold||"all";$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}st.fold=v;save("fc-state",st);act=-1;drawChips();openMenu(true)};
+$("fCancel").onclick=()=>$("fdlg").close();
+$("fform").onsubmit=e=>{e.preventDefault();const nm=$("fName").value.trim();if(!nm){$("fErr").textContent="Give the folder a name.";return}
+  if(folders.some(f=>f.name.toLowerCase()===nm.toLowerCase())){$("fErr").textContent="A folder with that name already exists.";return}
+  const f={id:"f"+Date.now(),name:nm};folders.push(f);save("fc-folders",folders);st.fold=f.id;save("fc-state",st);$("fdlg").close();drawChips();toast(`Folder "${nm}" created`)};
+$("setFold").onchange=()=>{const s=cur();(st.folderOf||(st.folderOf={}))[s.id]=$("setFold").value;save("fc-state",st);drawChips();toast(`Moved to ${fName($("setFold").value)}`)};
+function openMenu(o){const m=$("menu");if(o===!m.hidden)return;m.hidden=!o;$("pickBtn").setAttribute("aria-expanded",o);if(o){const opts=[...m.querySelectorAll("[role=option]")];act=Math.max(0,opts.findIndex(x=>x.dataset.id===st.set));drawChips();const a=$("opt"+act);a&&a.scrollIntoView({block:"nearest"})}else act=-1}
+function pick(id){st.set=id;save("fc-state",st);openMenu(false);build(false);render();if(view==="files")show("study")}
+$("pickBtn").onclick=()=>{openMenu($("menu").hidden);if(!$("menu").hidden)$("menu").focus()};
+$("menu").onclick=e=>{if(e.target.closest("#newBtn")){openMenu(false);newSet();return}const o=e.target.closest("[role=option]");if(o)pick(o.dataset.id)};
+$("menu").onmousemove=e=>{const o=e.target.closest("[role=option]");if(!o)return;const k=+o.id.slice(3);if(k!==act){act=k;drawChips()}};
+function menuKeys(e){
+  const m=$("menu"),n=m.querySelectorAll("[role=option]").length;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();if(m.hidden){openMenu(true);return}if(!n)return;act=(act+(e.key==="ArrowDown"?1:-1)+n)%n;drawChips();$("opt"+act).scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"&&!m.hidden){e.preventDefault();e.stopPropagation();const o=$("opt"+act);if(o)pick(o.dataset.id)}
+  else if(e.key==="Escape"&&!m.hidden){e.preventDefault();e.stopPropagation();openMenu(false);$("pickBtn").focus()}
+  else if(e.key===" "&&e.target===m){e.preventDefault();e.stopPropagation();const o=$("opt"+act);if(o)pick(o.dataset.id)}
+  else if(e.target!==$("q"))e.stopPropagation();
+}
+$("menu").addEventListener("keydown",menuKeys);$("pickBtn").addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){menuKeys(e);$("menu").focus()}else e.stopPropagation()});$("q").addEventListener("keydown",menuKeys);
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".pick")&&e.target!==$("q")&&e.target!==$("sort"))openMenu(false)});
+$("q").oninput=()=>{act=0;if($("q").value)openMenu(true);drawChips()};$("q").onfocus=()=>{if($("q").value)openMenu(true)};
+$("sort").onchange=drawChips;
+const newSet=()=>{if(view==="files")show("study");$("nErr").textContent="";const F=st.fold||"all";$("nFold").value=folders.some(f=>f.id===F)?F:F==="none"?"":fOf(cur());$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("nName").value.trim();
+  const cards=$("nText").value.split(/\r?\n/).map(l=>{const t=l.indexOf("\t");return t<0?null:[l.slice(0,t).trim(),l.slice(t+1).trim()]}).filter(c=>c&&c[0]&&c[1]);
+  if(!name||!cards.length){$("nErr").textContent="Add a name and at least one line with a tab between term and definition.";return}
+  const s={id:"u"+Date.now(),name,cards,folder:$("nFold").value};user.push(s);save("fc-sets",user);st.set=s.id;save("fc-state",st);
+  $("nName").value="";$("nText").value="";$("dlg").close();build(false);render();
+};
+document.addEventListener("keydown",e=>{
+  if($("dlg").open||$("fdlg").open||view==="files"||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea,select")||e.target.isContentEditable)return;
+  const c=e.code||"",k=c==="Digit1"||c==="Numpad1"?"1":c==="Digit2"||c==="Numpad2"?"2":c.startsWith("Key")?c.slice(3).toLowerCase():e.key;
+  if(k===" "||k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();flip()}
+  else if(k==="ArrowRight")go(1);else if(k==="ArrowLeft")go(-1);
+  else if(k==="1"){e.preventDefault();mark(false)}else if(k==="2"){e.preventDefault();mark(true)}
+  else if(k==="s"||k==="S")$("shuf").click();else if(k==="d"||k==="D")$("swap").click();
+  else if(k==="r"||k==="R"){e.preventDefault();restart()}
+  else return;
+});
+const FILES={"base": "https://drive.google.com/file/d/", "slidesFolder": "https://drive.google.com/drive/folders/1lteJH5fE6UPFDYlVFXyWw9KZ0BFX_PvR", "solFolder": "https://drive.google.com/drive/folders/1KsGMCmB8fh-ovPrXfQ1b3qKxbrZ3Jck9", "ppt": [["1.1", "1_tudrVMKxk6W9kyMwwybYcPgNnJcZIiH", "1"], ["1.1–1.2", "16O5c3KW_Wc81_jbFsP6tcKPsLgwVnhHa", "1"], ["1.3–1.4", "181op26AG42IyaS_--M2hqIRKIB_zKbt6", "2"], ["1.5", "1ZL5qv2Tjx8LPtjibycSi0mClyapt_exc", "3"], ["1.6", "1Umt06V2Ov5UqcHebsgtgrE7BKFM5-8yV", "3"], ["2.1", "1SdnozhN18FIGzsVO3i5nLNQ7JDnka_6D", "3"], ["2.2", "1rU-wDCg4Amh-h1DSwWW6og_RYMzv7DcM", "4"], ["2.3", "1zRVu7MOpviCV6Zcsz47rHsn7E71vSdij", "4–5"], ["2.4", "1aZC8d6BGxBShDNF4g-xTYsFUF5_d3hRU", "5"], ["3.1", "1AtgQiDQlwZStGgvwAc0OWJRrqwRraaOK", "5"], ["3.2", "1GmQ0tGMjs0uV97vDO_DQtFy85_2JbSh4", "5"], ["3.3", "1fUH8vg6xnt0VsyBbalFGZrb9UmzQyHQc", "6"], ["3.4", "168Tt6CVogQ7YCbK76C85HThMdgzglwXt", "6"], ["3.5", "15BbtEAvlkiFPQ9JV5sA8kWl7kx91Gtvs", "7"], ["4.1", "1Fq4xwAfuhdlHFVH2VZSKKuq31GF-uE10", "7"], ["4.2", "15Crm1SfliXm9qDVDFpgbqbsPsOcEqYHS", "7"], ["4.3", "1cz3OKAb-mavDyWiZGNjCzvhf1-ETCeck", "8"], ["4.4", "1rEt2vU1i1KSQ2PGkvHt2_wXB7nYzTVWn", "8"], ["4.5", "1qlvCBQstwmW9OW385lOwLIyhRMgKbJYp", "8"], ["4.6", "1SocwD3dGdsc-qoJpUG4jo2pA8oWu-vnd", "9"], ["4.7", "11oBww6XG06WJZwt0Lv105sfED-_Ngf-T", "10"], ["4.8", "1BWtHpY2aUtZNQ2S9F38hQQosvpy2GfNA", "10"], ["4.9", "1zqlLrGvTYfW99T8u7WbhuwBnPSspOgf0", "11"], ["5.1", "1A6xvfE5xF1ue1l-B6YXzCdIHdWis23ol", "11"], ["5.3", "18HxUqRv625IA1ThJ8gKTjrAeKt4b7AqX", "11"], ["6.1", "1-7DrCs_lDs3YpHBYWGHGnnOPJ5-n8In0", "12"], ["6.2", "1QGcAhMVJjqCU8xbrFZdZZ3rWrsv0f73g", "12"], ["6.3", "10sT8-jpG7v0ifjtcayishGJjtbkE9HAs", "14"], ["6.5", "1AnfMbribZs8wZyuV0j611pQMor9NcBpo", "15"], ["7.1", "1u6oKzdH1-qnrIYwMXm-QgzdCQGREisXF", "15"], ["7.2", "1J8TRoL4Byyjx7x-tIgzPfgCkW3q7Agmk", "15"]], "sol": [["Practice Midterm #1 solutions", ["1I4Z6nutZoqj5UIku5_NTw05VE4idetbw", "1cZBi0F1QSRfrXBHwpMcAJTSbKnomgfBI", "1MVZUrFZGjLACAhefw4cBfEDbhjis99mw"], "photos"], ["Midterm #2 solutions (first set)", ["1ZjS3R3p6uJZkqMUs8sQ9APX2FD08Anpr", "1YVGd-QBxynXvNPigCO1--E-N8tzEsFkD", "1q3mwiQUSnyxB6Blcz6kARQu_wEgT3igZ", "1WNwxbD4dJ84emUUSHyibqxQDYGB7tSpE", "1cpgTiH0hEIxQ7NyWUy7rotnsd95AmaEO"], "photos"], ["Midterm #3 solutions", ["1n_BxG4ObzjqN50q5zCGJ94CfBoBjvC16", "12hJlVPqnW7AKIZHhKL-7SPk-dExSfRIY", "12zi0-MEX-jNt4RbwQQzc2XnKczeW0p64", "1J1vFmnhuHrC_cJtOitlRyEq6ZFJGtQUf"], "photos"], ["Midterm #1 solutions", ["1fiINGWIl8ujAVKaobryU4_Kuqcs7pTkP", "1z1XpK_tjvNLWEmRmI625MrsbO-k4TVKe", "13rtwUnVjMWoFVpSOJnTYg4l2QLhR3Z1U", "1sIVkcgoPfW76zhcfLtJXJlfdG-U-MRhX", "1eHXiRtpA8DQViWlL9SQPAT-Bn5DWByie"], "photos"], ["Midterm #2 solutions", ["18UjOnzbK-soyuP8gwSiUXuwxhrb3Q_HS", "10CePOOB2vNdbDKUJB_I5UReipVpdgfFC", "13yFkPPi-8f5twr-E5LQ3pmApRkFnewEw", "1iJHxL9wPkigjVouHIGrHLxruY6V3sNyQ"], "photos"]], "book": [["Kolman & Hill, Elementary Linear Algebra, 9th Edition", "https://drive.google.com/file/d/180lNnOMtylbARKgcEnVLvsIkWHUqDF0M/view", "Full PDF, 335 MB"], ["Same book, compressed copy", "https://drive.google.com/file/d/1Uo38f0siYdsbE6YZT_xmUbLI9eSyEDrB/view", "Smaller PDF, 31 MB, quicker to open"]]};
+const U=id=>FILES.base+id+"/view";
+const L=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+$("fSyl").innerHTML=`<li>${L("https://drive.google.com/file/d/1IV1wb2WlyW9hb3TtH5dEWjO-cerD7zdt/view","Syllabus, Linear Algebra Fall 2026")}<em>Word document, in the shared folder</em></li>`;
+$("fShared").innerHTML=`<li>${L("https://drive.google.com/drive/folders/1tpsc1SWpuUROYvY-T3KOwYG9jExxds9c","Shared MA231 folder")}<em>Anyone with the link can view</em></li>`;
+$("fSol").innerHTML=FILES.sol.map(([t,ids,k])=>k==="zip"?`<li>${L(U(ids[0]),t)}<em>Zip file</em></li>`:`<li><span style="color:var(--ink)">${esc(t)}</span><span class="pg">${ids.map((id,i)=>L(U(id),"p"+(i+1))).join("")}</span></li>`).join("");
+$("fBook").innerHTML=FILES.book.map(([t,u,n])=>`<li>${L(u,t)}<em>${esc(n)}</em></li>`).join("");
+$("fPpt").innerHTML=FILES.ppt.map(([s,id,w])=>`<a href="${esc(id?U(id):FILES.slidesFolder)}" target="_blank" rel="noopener"><b>§ ${esc(s)}</b><span>Week ${esc(w)}${id?"":" · in slides folder"}</span></a>`).join("");
+let view=location.hash==="#files"?"files":"study";
+function show(v){view=v;try{history.replaceState(null,"",v==="files"?"#files":"#study")}catch(e){}route()}
+$("tStudy").onclick=()=>show("study");$("tFiles").onclick=()=>show("files");
+function route(){const f=view==="files";$("files").hidden=!f;$("study").hidden=f;document.querySelector("header").hidden=f;$("tFiles").classList.toggle("on",f);$("tStudy").classList.toggle("on",!f)}
+addEventListener("hashchange",()=>{view=location.hash==="#files"?"files":"study";route()});route();
+build(false);render();
+}
+</script>
+</body>
+</html>
