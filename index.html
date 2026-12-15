@@ -83,17 +83,23 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ppt b{display:block;font:600 20px/1.1 "Source Serif 4",serif}.ppt span{font-size:13px;color:var(--mute)}
 .mark.lrn{color:var(--slate)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:.2s}
-#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast button{margin-left:12px;border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+#list li .del{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;min-height:32px;border-radius:8px;opacity:.45}
+#list li:hover .del,#list li .del:focus-visible{opacity:1}#list li .del:hover{color:#c0392b;background:color-mix(in srgb,#c0392b 10%,transparent)}
+.hdact{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lnk{border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:#c0392b}
+.btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}
+#toast.show{pointer-events:auto;opacity:1;transform:translate(-50%,0)}
 #setbar{background:var(--panel);border-bottom:1px solid var(--line)}
 .sb{max-width:900px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sb input,.sb select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
 .sb input{width:120px}
 .brand{display:inline-flex;align-items:center;gap:8px;color:var(--red);margin-right:auto}.brand b{font:600 20px/1 "Source Serif 4",Georgia,serif;color:var(--ink)}
-#list li{grid-template-columns:32px minmax(0,1fr) minmax(0,1.4fr);align-items:start;background:var(--bg)}
+#list li{grid-template-columns:32px minmax(0,1fr) minmax(0,1.4fr) 32px;align-items:start;background:var(--bg)}
 .grip{cursor:grab;touch-action:none;color:var(--mute);font-size:18px;line-height:1;padding:2px 6px;border:0;background:none;min-height:32px;user-select:none}
 #list li.drag{opacity:.9;box-shadow:0 8px 24px -12px rgba(0,0,0,.45);border-radius:10px;position:relative;z-index:2}
 #list li.drag .grip{cursor:grabbing}
-@media(max-width:600px){#list li{grid-template-columns:32px minmax(0,1fr)}#list li span{grid-column:2}}
+@media(max-width:600px){#list li{grid-template-columns:32px minmax(0,1fr) 32px}#list li span{grid-column:2;grid-row:2}#list li .del{grid-column:3;grid-row:1}}
 .pick{position:relative;flex:0 1 260px;min-width:0}
 #pickBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
 #pickBtn:hover,#pickBtn[aria-expanded=true]{border-color:var(--red)}
@@ -139,7 +145,7 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
 <nav><button type="button" id="tStudy">Flashcards</button><button type="button" id="tFiles">Course files</button></nav>
 <header>
   <div><h1 id="title">Flashcards</h1><p id="sub"></p></div>
-  <label class="infold">Folder <select id="setFold" aria-label="Move this set to a folder"></select></label>
+  <div class="hdact"><label class="infold">Folder <select id="setFold" aria-label="Move this set to a folder"></select></label><button type="button" class="lnk" id="delSet">Delete set</button></div>
 </header>
 <main id="study">
   <div class="bar"><i id="prog"></i></div>
@@ -175,6 +181,13 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
     <textarea id="nText" placeholder="Optional, for example:&#10;Kernel - the set of vectors that map to 0&#10;Rank - the dimension of the column space"></textarea>
     <div class="err" id="nErr"></div>
     <div class="grp" style="justify-content:flex-end"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn on" type="submit">Save set</button></div>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <form method="dialog" id="cform">
+    <h2 id="cT">Delete?</h2>
+    <p id="cM"></p>
+    <div class="grp" style="justify-content:flex-end"><button class="btn" value="no" type="submit">Cancel</button><button class="btn danger" value="yes" type="submit" id="cYes">Delete</button></div>
   </form>
 </dialog>
 <dialog id="fdlg">
@@ -234,10 +247,12 @@ const fName=id=>(folders.find(x=>x.id===id)||{}).name||"No folder";
 let order=[],pos=0,flipped=false,answerFirst=false,onlyLearning=false;
 const seedSet=S=>{const e=(st.edits||{})[S.id]||{},ad=(st.added||{})[S.id]||[];return {...S,cards:[...S.cards,...ad].map((c,i)=>Array.isArray(e[i])?e[i]:c)}};
 const isSeed=id=>SEEDS.some(S=>S.id===id);
-const sets=()=>[...SEEDS.map(seedSet),...user];
+const live=S=>{const g=(st.del||{})[S.id]||{};return {...S,gone:g,n:S.cards.filter((c,i)=>!g[i]).length}};
+const sets=()=>[...SEEDS.filter(S=>!(st.removed||[]).includes(S.id)).map(seedSet),...user].map(live);
 const cur=()=>sets().find(s=>s.id===st.set)||sets()[0];
 const known=()=>st.known[cur().id]||(st.known[cur().id]={});
-function ord(){const n=cur().cards.length,o=(st.order||{})[cur().id];if(!Array.isArray(o)||new Set(o).size!==o.length||!o.every(i=>Number.isInteger(i)&&i>=0&&i<n))return [...Array(n).keys()];return o.length===n?o:[...o,...[...Array(n).keys()].filter(i=>!o.includes(i))]}
+function ord(){return ordAll().filter(i=>!cur().gone[i])}
+function ordAll(){const n=cur().cards.length,o=(st.order||{})[cur().id];if(!Array.isArray(o)||new Set(o).size!==o.length||!o.every(i=>Number.isInteger(i)&&i>=0&&i<n))return [...Array(n).keys()];return o.length===n?o:[...o,...[...Array(n).keys()].filter(i=>!o.includes(i))]}
 function build(shuffle){
   let idx=ord().slice();
   if(onlyLearning)idx=idx.filter(i=>!known()[i]);
@@ -252,13 +267,13 @@ function face(text,label){
 }
 function render(skipList){
   const s=cur();$("title").textContent=s.name;
-  $("sub").textContent=`${s.cards.length} cards · ${nKnown()} known`;
+  $("sub").textContent=`${s.n} cards · ${nKnown()} known`;
   drawChips();
   const n=order.length;
   $("ctl").style.display=n&&pos<n?"":"none";
   if(!n||pos>=n){
     $("prog").style.width="100%";
-    $("view").innerHTML=`<div class="done"><h2>${!s.cards.length?"No cards yet":n?"Round done":"Nothing left to learn"}</h2>${s.cards.length?`<p>${nKnown()} of ${s.cards.length} marked known.</p><button class="btn on" id="again">Study again</button> <button class="btn" id="all">Study all cards</button>`:`<p>Add your first card with the term and definition boxes at the bottom of the page.</p>`}</div>`;
+    $("view").innerHTML=`<div class="done"><h2>${!s.n?"No cards yet":n?"Round done":"Nothing left to learn"}</h2>${s.n?`<p>${nKnown()} of ${s.n} marked known.</p><button class="btn on" id="again">Study again</button> <button class="btn" id="all">Study all cards</button>`:`<p>Add your first card with the term and definition boxes at the bottom of the page.</p>`}</div>`;
     if($("again"))$("again").onclick=()=>{build(false);render()};
     if($("all"))$("all").onclick=()=>{onlyLearning=false;$("only").classList.remove("on");build(false);render()};
   }else{
@@ -269,8 +284,8 @@ function render(skipList){
     $("count").textContent=`${pos+1} / ${n}`;
     $("prog").style.width=((pos+1)/n*100)+"%";
   }
-  if(!skipList)$("list").innerHTML=ord().map(i=>{const [q,a]=s.cards[i];return `<li data-i="${i}" class="${known()[i]===1?"k":known()[i]===0?"l":""}"><button type="button" class="grip" aria-label="Drag to reorder">⋮⋮</button><b contenteditable="plaintext-only" spellcheck="false" data-f="0" aria-label="Term, editable">${esc(q)}</b><span contenteditable="plaintext-only" spellcheck="false" data-f="1" aria-label="Definition, editable">${esc(a)}</span></li>`}).join("");
-  $("listH").textContent=`All terms (${s.cards.length})`;
+  if(!skipList)$("list").innerHTML=ord().map(i=>{const [q,a]=s.cards[i];return `<li data-i="${i}" class="${known()[i]===1?"k":known()[i]===0?"l":""}"><button type="button" class="grip" aria-label="Drag to reorder">⋮⋮</button><b contenteditable="plaintext-only" spellcheck="false" data-f="0" aria-label="Term, editable">${esc(q)}</b><span contenteditable="plaintext-only" spellcheck="false" data-f="1" aria-label="Definition, editable">${esc(a)}</span><button type="button" class="del" data-del="${i}" aria-label="Delete this card" title="Delete card">×</button></li>`}).join("");
+  $("listH").textContent=`All terms (${s.n})`;
 }
 function flip(){const c=$("card");if(!c)return;flipped=!flipped;c.classList.toggle("flip",flipped)}
 function go(d){if(!order.length)return;pos=Math.max(0,Math.min(order.length-(d>0?0:1),pos+d));if(pos<0)pos=0;flipped=false;render()}
@@ -290,8 +305,10 @@ $("list").addEventListener("focusout",e=>{const el=e.target;if(!el.isContentEdit
   if(isSeed(s.id)){const E=(st.edits||(st.edits={}));(E[s.id]||(E[s.id]={}))[i]=pair;save("fc-state",st)}
   else{const u=user.find(x=>x.id===s.id);u.cards[i]=pair;save("fc-sets",user)}
   render(true);toast("Saved")});
+function toastUndo(t,fn){const el=$("toast");el.textContent=t;const b=document.createElement("button");b.type="button";b.textContent="Undo";b.onclick=()=>{fn();el.classList.remove("show")};el.append(b);el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),5000)}
+function ask(title,msg,yes,fn){$("cT").textContent=title;$("cM").textContent=msg;$("cYes").textContent=yes;const d=$("cdlg");d.returnValue="";d.onclose=()=>{if(d.returnValue==="yes")fn()};d.showModal()}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1100)}
-const nKnown=()=>Object.values(known()).filter(x=>x===1).length;
+const nKnown=()=>{const g=cur().gone;return Object.entries(known()).filter(([i,x])=>x===1&&!g[i]).length};
 function mark(v){if(pos>=order.length)return;const i=order[pos];known()[i]=v?1:0;save("fc-state",st);toast(v?"Know it ✓":"Still learning");go(1)}
 function restart(){st.known[cur().id]={};save("fc-state",st);build(false);render();toast("Restarted, marks cleared")}
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
@@ -306,7 +323,7 @@ function moveSet(id,d){const all=sets().sort(setCmp),me=all.find(x=>x.id===id),g
   const a=all.indexOf(g[i]),b=all.indexOf(g[j]);[all[a],all[b]]=[all[b],all[a]];st.setOrder=all.map(x=>x.id);save("fc-state",st);drawChips()}
 function drawFolders(){
   const F=st.fold||"all",unf=sets().some(x=>!fOf(x));
-  $("fold").innerHTML=`<option value="all">All folders</option>`+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+(unf||F==="none"?`<option value="none">No folder</option>`:"")+`<option value="+new">+ New folder…</option>`;
+  $("fold").innerHTML=`<option value="all">All folders</option>`+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+(unf||F==="none"?`<option value="none">No folder</option>`:"")+`<option value="+new">+ New folder…</option>`+(folders.some(f=>f.id===F)?`<option value="-del">Delete "${esc(fName(F))}"…</option>`:"");
   $("fold").value=[...$("fold").options].some(o=>o.value===F)?F:"all";
   const opts=folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+`<option value="">No folder</option>`;
   $("setFold").innerHTML=opts;$("setFold").value=fOf(cur());
@@ -314,19 +331,19 @@ function drawFolders(){
 }
 function drawChips(){
   drawFolders();
-  const c=cur();$("pickName").textContent=c.name;$("pickCt").textContent=c.cards.length;
+  const c=cur();$("pickName").textContent=c.name;$("pickCt").textContent=c.n;
   const q=$("q").value.trim().toLowerCase(),srt=$("sort").value,F=$("fold").value;
   let l=sets().filter(x=>x.name.toLowerCase().includes(q)&&(F==="all"||(F==="none"?!fOf(x):fOf(x)===F)));
-  l.sort(srt==="size"?(a,b)=>b.cards.length-a.cards.length:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):setCmp);
+  l.sort(srt==="size"?(a,b)=>b.n-a.n:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):setCmp);
   let groups=[[null,l]];
   if(F==="all"){groups=[...folders.map(f=>[f.name,l.filter(x=>fOf(x)===f.id)]),["No folder",l.filter(x=>!fOf(x))]].filter(g=>g[1].length)}
   const n=groups.reduce((t,g)=>t+g[1].length,0);if(act>=n)act=n-1;
   let k=0,h="";
-  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.cards.length}</span><span class="mv"><button type="button" tabindex="-1" data-mv="-1" aria-label="Move ${esc(x.name)} up"${xs[0]===x?" disabled":""}>▲</button><button type="button" tabindex="-1" data-mv="1" aria-label="Move ${esc(x.name)} down"${xs[xs.length-1]===x?" disabled":""}>▼</button></span></li>`;k++}}
+  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.n}</span><span class="mv"><button type="button" tabindex="-1" data-mv="-1" aria-label="Move ${esc(x.name)} up"${xs[0]===x?" disabled":""}>▲</button><button type="button" tabindex="-1" data-mv="1" aria-label="Move ${esc(x.name)} down"${xs[xs.length-1]===x?" disabled":""}>▼</button></span></li>`;k++}}
   $("menu").innerHTML=(n?h:`<li class="none">${F==="all"||q?"No sets match":"No sets in this folder yet"}</li>`)+'<li class="newset" role="presentation"><button type="button" id="newBtn">+ New set</button></li>';
   $("menu").setAttribute("aria-activedescendant",act>=0&&n?"opt"+act:"");
 }
-$("fold").onchange=()=>{const v=$("fold").value;if(v==="+new"){$("fold").value=st.fold||"all";$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}st.fold=v;save("fc-state",st);act=-1;drawChips();openMenu(true)};
+$("fold").onchange=()=>{const v=$("fold").value;if(v==="-del"){$("fold").value=st.fold||"all";delFolder(st.fold);return}if(v==="+new"){$("fold").value=st.fold||"all";$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}st.fold=v;save("fc-state",st);act=-1;drawChips();openMenu(true)};
 $("fCancel").onclick=()=>$("fdlg").close();
 $("fform").onsubmit=e=>{e.preventDefault();const nm=$("fName").value.trim();if(!nm){$("fErr").textContent="Give the folder a name.";return}
   if(folders.some(f=>f.name.toLowerCase()===nm.toLowerCase())){$("fErr").textContent="A folder with that name already exists.";return}
@@ -354,6 +371,16 @@ const newSet=()=>{if(view==="files")show("study");$("nErr").textContent="";const
 $("addForm").onsubmit=e=>{e.preventDefault();const q=$("aTerm").value.trim(),a=$("aDef").value.trim();if(!q||!a){toast("Add both a term and a definition");(q?$("aDef"):$("aTerm")).focus();return}
   const s=cur();if(isSeed(s.id)){const A=(st.added||(st.added={}));(A[s.id]||(A[s.id]=[])).push([q,a])}else{const u=user.find(x=>x.id===s.id);u.cards.push([q,a]);save("fc-sets",user)}
   const o=(st.order||{})[s.id];if(Array.isArray(o))o.push(s.cards.length);save("fc-state",st);$("aTerm").value="";$("aDef").value="";build(false);render();$("aTerm").focus();toast("Card added")};
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const i=+b.dataset.del,s=cur(),D=(st.del||(st.del={})),g=(D[s.id]||(D[s.id]={}));g[i]=1;save("fc-state",st);
+  const keepPos=pos;build(false);pos=Math.min(keepPos,Math.max(0,order.length-1));render();toastUndo("Card deleted",()=>{delete g[i];save("fc-state",st);build(false);render()})});
+$("delSet").onclick=()=>{const s=cur();if(sets().length<2){toast("You need at least one set");return}
+  ask("Delete this set?",`"${s.name}" and its ${s.n} card${s.n===1?"":"s"} will be deleted, along with your progress on it. This can't be undone.`,"Delete set",()=>{
+    if(isSeed(s.id)){(st.removed||(st.removed=[])).push(s.id)}else{user=user.filter(x=>x.id!==s.id);save("fc-sets",user)}
+    for(const k of ["known","edits","order","del","added"])if(st[k])delete st[k][s.id];
+    st.set=sets().sort(setCmp)[0].id;save("fc-state",st);build(false);render();toast(`Deleted "${s.name}"`)})};
+function delFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const inside=sets().filter(x=>fOf(x)===id).length;
+  ask("Delete this folder?",`The folder "${f.name}" will be deleted. ${inside?`Its ${inside} set${inside===1?"":"s"} will not be deleted. They move to "No folder".`:"It has no sets."}`,"Delete folder",()=>{
+    folders=folders.filter(x=>x.id!==id);save("fc-folders",folders);if(st.folderOf)for(const k in st.folderOf)if(st.folderOf[k]===id)st.folderOf[k]="";st.fold="all";save("fc-state",st);drawChips();toast(`Deleted folder "${f.name}"`)})}
 $("cancel").onclick=()=>$("dlg").close();
 $("form").onsubmit=e=>{
   e.preventDefault();
@@ -366,7 +393,7 @@ $("form").onsubmit=e=>{
   $("nName").value="";$("nText").value="";$("dlg").close();build(false);render();
 };
 document.addEventListener("keydown",e=>{
-  if($("dlg").open||$("fdlg").open||view==="files"||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea,select")||e.target.isContentEditable)return;
+  if($("dlg").open||$("fdlg").open||$("cdlg").open||view==="files"||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea,select")||e.target.isContentEditable)return;
   const c=e.code||"",k=c==="Digit1"||c==="Numpad1"?"1":c==="Digit2"||c==="Numpad2"?"2":c.startsWith("Key")?c.slice(3).toLowerCase():e.key;
   if(k===" "||k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();flip()}
   else if(k==="ArrowRight")go(1);else if(k==="ArrowLeft")go(-1);

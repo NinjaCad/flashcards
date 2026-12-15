@@ -12,6 +12,7 @@ A clean, minimal flashcard study site, a lightweight take on Quizlet. It's one s
 - **Folders and sets.** Pick a folder and a set from the top bar. Make new folders, move a set into a folder, and reorder sets inside a folder with the ▲ ▼ buttons in the set menu.
 - **Make sets easily.** A new set needs only a name. Add cards one at a time with the term and definition boxes under the card list, or paste lines written as `term - definition` (tab-separated Quizlet exports work too).
 - **Edit in place.** Click any term or definition in the "All terms" list to change it, and drag the ⋮⋮ handle to reorder cards.
+- **Delete things.** The × on a card deletes it, with an Undo button in the message that appears. *Delete set* under a set's title removes the set after you confirm. Choose a folder in the top bar and pick *Delete "…"* to remove the folder. Its sets aren't deleted; they move to *No folder*.
 - **Course files.** A second tab links to course materials (syllabus, lecture slides, test solutions and textbook) stored in Google Drive. All files live in one private Google Drive folder, so only the owner can open them.
 
 ## Keyboard shortcuts
