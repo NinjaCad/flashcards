@@ -11,7 +11,7 @@ A clean, minimal flashcard study site, a lightweight take on Quizlet. It's one s
 - **Study modes:** shuffle, show the answer first, or study only the cards you're still learning.
 - **Folders and sets.** Pick a folder and a set from the top bar. You can make new folders, move a set into a folder, and add a set by pasting text exported from Quizlet (one card per line, with a tab between term and definition).
 - **Edit in place.** Click any term or definition in the "All terms" list to change it, and drag the ⋮⋮ handle to reorder cards.
-- **Course files.** A second tab links to course materials (syllabus, lecture slides, test solutions and textbook) stored in Google Drive. The links point to Drive, and private files stay private: only accounts with access can open them.
+- **Course files.** A second tab links to course materials (syllabus, lecture slides, test solutions and textbook) stored in Google Drive. All files live in one private Google Drive folder, so only the owner can open them.
 
 ## Keyboard shortcuts
 
