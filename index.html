@@ -129,7 +129,8 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #menu .none{color:var(--mute);cursor:default}
 #fmenu .none{color:var(--mute);cursor:default}
 .sb .btn{min-height:40px}
-.fpick{position:relative;flex:0 1 180px;min-width:0}#fmenu{width:max(100%,260px)}
+.fpick{position:relative;flex:0 1 180px;min-width:0}#fmenu{width:max(100%,300px)}
+#menu .rdel,#fmenu .rdel{display:inline-grid;place-items:center}#menu .mv button.rdel:hover,#fmenu .mv button.rdel:hover{color:#c0392b;border-color:#c0392b}
 #fmenu .fdel{border:0;background:none;color:var(--mute);font:500 12px Inter,sans-serif;padding:4px 6px;border-radius:6px;cursor:pointer;opacity:.7}#fmenu li:hover .fdel,#fmenu .fdel:focus-visible{opacity:1}#fmenu .fdel:hover{color:#c0392b;background:color-mix(in srgb,#c0392b 10%,transparent)}
 @media(hover:none){#fmenu .fdel{opacity:1}}#sort{width:96px}
 #menu li.gh{min-height:28px;cursor:default;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
@@ -346,8 +347,8 @@ function drawFolders(){
   const F=curFold(),unf=sets().some(x=>!fOf(x));
   const cnt=id=>sets().filter(x=>id==="all"?1:id==="none"?!fOf(x):fOf(x)===id).length;
   $("foldName").textContent=F==="all"?"All folders":F==="none"?"No folder":fName(F);
-  const row=(id,nm,del)=>`<li role="option" data-f="${esc(id)}" aria-selected="${F===id}"><span class="nm">${esc(nm)}</span><span class="ct">${cnt(id)}</span>${del?`<button type="button" class="fdel" data-fdel="${esc(id)}" aria-label="Delete folder ${esc(nm)}">Delete</button>`:""}</li>`;
-  $("fmenu").innerHTML=row("all","All folders")+folders.map(f=>row(f.id,f.name,1)).join("")+(unf||F==="none"?row("none","No folder"):"")+'<li class="newset" role="presentation"><button type="button" id="newFold">+ New folder</button></li>';
+  const row=(id,nm,k)=>`<li role="option" data-f="${esc(id)}" aria-selected="${F===id}"><span class="nm">${esc(nm)}</span><span class="ct">${cnt(id)}</span>${k!==undefined?`<span class="mv"><button type="button" tabindex="-1" data-fmv="-1" aria-label="Move folder ${esc(nm)} up"${k===0?" disabled":""}>▲</button><button type="button" tabindex="-1" data-fmv="1" aria-label="Move folder ${esc(nm)} down"${k===folders.length-1?" disabled":""}>▼</button><button type="button" tabindex="-1" class="rdel" data-fdel="${esc(id)}" aria-label="Delete folder ${esc(nm)}" title="Delete folder"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span>`:""}</li>`;
+  $("fmenu").innerHTML=row("all","All folders")+folders.map((f,k)=>row(f.id,f.name,k)).join("")+(unf||F==="none"?row("none","No folder"):"")+'<li class="newset" role="presentation"><button type="button" id="newFold">+ New folder</button></li>';
   const opts=folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+`<option value="">No folder</option>`;
   $("setFold").innerHTML=opts;$("setFold").value=fOf(cur());
   $("nFold").innerHTML=opts;
@@ -362,13 +363,14 @@ function drawChips(){
   if(F==="all"){groups=[...folders.map(f=>[f.name,l.filter(x=>fOf(x)===f.id)]),["No folder",l.filter(x=>!fOf(x))]].filter(g=>g[1].length)}
   const n=groups.reduce((t,g)=>t+g[1].length,0);if(act>=n)act=n-1;
   let k=0,h="";
-  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.n}</span><span class="mv"><button type="button" tabindex="-1" data-mv="-1" aria-label="Move ${esc(x.name)} up"${xs[0]===x?" disabled":""}>▲</button><button type="button" tabindex="-1" data-mv="1" aria-label="Move ${esc(x.name)} down"${xs[xs.length-1]===x?" disabled":""}>▼</button></span></li>`;k++}}
+  for(const [g,xs] of groups){if(g!==null)h+=`<li class="gh" role="presentation">${esc(g)}</li>`;for(const x of xs){h+=`<li role="option" id="opt${k}" data-id="${esc(x.id)}" aria-selected="${x.id===st.set}"${k===act?' class="act"':""}><span class="nm">${esc(x.name)}</span><span class="ct">${x.n}</span><span class="mv"><button type="button" tabindex="-1" data-mv="-1" aria-label="Move ${esc(x.name)} up"${xs[0]===x?" disabled":""}>▲</button><button type="button" tabindex="-1" data-mv="1" aria-label="Move ${esc(x.name)} down"${xs[xs.length-1]===x?" disabled":""}>▼</button><button type="button" tabindex="-1" class="rdel" data-sdel="1" aria-label="Delete set ${esc(x.name)}" title="Delete set"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></span></li>`;k++}}
   $("menu").innerHTML=(n?h:`<li class="none">${F==="all"||q?"No sets match":"No sets in this folder yet"}</li>`)+'<li class="newset" role="presentation"><button type="button" id="newBtn">+ New set</button></li>';
   $("menu").setAttribute("aria-activedescendant",act>=0&&n?"opt"+act:"");
 }
 function openFold(o){const m=$("fmenu");m.hidden=!o;$("foldBtn").setAttribute("aria-expanded",o)}
 $("foldBtn").onclick=()=>{openFold($("fmenu").hidden);openMenu(false)};
-$("fmenu").onclick=e=>{const d=e.target.closest("[data-fdel]");if(d){e.stopPropagation();openFold(false);delFolder(d.dataset.fdel);return}
+$("fmenu").onclick=e=>{const mv=e.target.closest("[data-fmv]");if(mv){e.stopPropagation();const id=mv.closest("[role=option]").dataset.f,i=folders.findIndex(f=>f.id===id),j=i+(+mv.dataset.fmv);if(j>=0&&j<folders.length){[folders[i],folders[j]]=[folders[j],folders[i]];save("fc-folders",folders);drawChips()}return}
+  const d=e.target.closest("[data-fdel]");if(d){e.stopPropagation();openFold(false);delFolder(d.dataset.fdel);return}
   if(e.target.closest("#newFold")){openFold(false);$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}
   const o=e.target.closest("[role=option]");if(!o)return;st.fold=o.dataset.f;save("fc-state",st);openFold(false);act=-1;drawChips();openMenu(true)};
 $("fmenu").addEventListener("keydown",e=>{if(e.key==="Escape"){openFold(false);$("foldBtn").focus()}e.stopPropagation()});$("foldBtn").addEventListener("keydown",e=>{if(e.key==="Escape")openFold(false);e.stopPropagation()});
@@ -381,7 +383,7 @@ $("setFold").onchange=()=>{const s=cur();(st.folderOf||(st.folderOf={}))[s.id]=$
 function openMenu(o){const m=$("menu");if(o===!m.hidden)return;m.hidden=!o;$("pickBtn").setAttribute("aria-expanded",o);if(o){const opts=[...m.querySelectorAll("[role=option]")];act=Math.max(0,opts.findIndex(x=>x.dataset.id===st.set));drawChips();const a=$("opt"+act);a&&a.scrollIntoView({block:"nearest"})}else act=-1}
 function pick(id){st.set=id;save("fc-state",st);openMenu(false);build(false);render();if(view==="files")show("study")}
 $("pickBtn").onclick=()=>{openMenu($("menu").hidden);if(!$("menu").hidden)$("menu").focus()};
-$("menu").onclick=e=>{const mv=e.target.closest("[data-mv]");if(mv){e.stopPropagation();moveSet(mv.closest("[role=option]").dataset.id,+mv.dataset.mv);return}if(e.target.closest("#newBtn")){openMenu(false);newSet();return}const o=e.target.closest("[role=option]");if(o)pick(o.dataset.id)};
+$("menu").onclick=e=>{const sd=e.target.closest("[data-sdel]");if(sd){e.stopPropagation();openMenu(false);delSetId(sd.closest("[role=option]").dataset.id);return}const mv=e.target.closest("[data-mv]");if(mv){e.stopPropagation();moveSet(mv.closest("[role=option]").dataset.id,+mv.dataset.mv);return}if(e.target.closest("#newBtn")){openMenu(false);newSet();return}const o=e.target.closest("[role=option]");if(o)pick(o.dataset.id)};
 $("menu").onmousemove=e=>{const o=e.target.closest("[role=option]");if(!o)return;const k=+o.id.slice(3);if(k!==act){act=k;drawChips()}};
 function menuKeys(e){
   const m=$("menu"),n=m.querySelectorAll("[role=option]").length;
@@ -402,11 +404,12 @@ $("addForm").onsubmit=e=>{e.preventDefault();const q=$("aTerm").value.trim(),a=$
   const o=(st.order||{})[s.id];if(Array.isArray(o))o.push(s.cards.length);save("fc-state",st);$("aTerm").value="";$("aDef").value="";build(false);render();$("aTerm").focus();toast("Card added")};
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const i=+b.dataset.del,s=cur(),D=(st.del||(st.del={})),g=(D[s.id]||(D[s.id]={}));g[i]=1;save("fc-state",st);
   const keepPos=pos;build(false);pos=Math.min(keepPos,Math.max(0,order.length-1));render();toastUndo("Card deleted",()=>{delete g[i];save("fc-state",st);build(false);render()})});
-$("delSet").onclick=()=>{const s=cur();if(sets().length<2){toast("You need at least one set");return}
+function delSetId(id){const s=sets().find(x=>x.id===id);if(!s)return;if(sets().length<2){toast("You need at least one set");return}
   ask("Delete this set?",`"${s.name}" and its ${s.n} card${s.n===1?"":"s"} will be deleted, along with your progress on it. This can't be undone.`,"Delete set",()=>{
     if(isSeed(s.id)){(st.removed||(st.removed=[])).push(s.id)}else{user=user.filter(x=>x.id!==s.id);save("fc-sets",user)}
     for(const k of ["known","edits","order","del","added"])if(st[k])delete st[k][s.id];
-    st.set=sets().sort(setCmp)[0].id;save("fc-state",st);build(false);render();toast(`Deleted "${s.name}"`)})};
+    if(st.set===s.id)st.set=sets().sort(setCmp)[0].id;save("fc-state",st);build(false);render();toast(`Deleted "${s.name}"`)})}
+$("delSet").onclick=()=>delSetId(cur().id);
 function delFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const inside=sets().filter(x=>fOf(x)===id).length;
   ask("Delete this folder?",`The folder "${f.name}" will be deleted. ${inside?`Its ${inside} set${inside===1?"":"s"} will not be deleted. They move to "No folder".`:"It has no sets."}`,"Delete folder",()=>{
     folders=folders.filter(x=>x.id!==id);save("fc-folders",folders);if(st.folderOf)for(const k in st.folderOf)if(st.folderOf[k]===id)st.folderOf[k]="";st.fold="all";save("fc-state",st);drawChips();toast(`Deleted folder "${f.name}"`)})}

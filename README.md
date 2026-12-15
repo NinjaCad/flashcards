@@ -9,7 +9,7 @@ A clean, minimal flashcard study site, a lightweight take on Quizlet. It's one s
 - **Flip cards** with a 3D flip. True/False answers show large, colored True or False text, plus a short explanation of why. False answers also show the corrected "true version" of the statement.
 - **Track progress.** Mark each card *Know it* (green ✓) or *Still learning* (blue ↻). A progress bar and counts show how far along you are, and *Restart* clears the marks.
 - **Study modes:** shuffle, show the answer first, or study only the cards you're still learning.
-- **Folders and sets.** Pick a folder and a set from the top bar. Make new folders, move a set into a folder, and reorder sets inside a folder with the ▲ ▼ buttons in the set menu.
+- **Folders and sets.** Pick a folder and a set from the top bar. Make new folders, move a set into a folder, and reorder sets and folders with the ▲ ▼ buttons in each menu. The trash button on a row deletes that set or folder after you confirm.
 - **Make sets easily.** A new set needs only a name. Add cards one at a time with the term and definition boxes under the card list, or paste lines written as `term - definition` (tab-separated Quizlet exports work too).
 - **Edit in place.** Click any term or definition in the "All terms" list to change it, and drag the ⋮⋮ handle to reorder cards.
 - **Delete things.** The × on a card deletes it, with an Undo button in the message that appears. *Delete set* under a set's title removes the set after you confirm. Open the folder menu in the top bar and click *Delete* next to a folder to remove it. Its sets aren't deleted; they move to *No folder*.
