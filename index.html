@@ -102,33 +102,53 @@ nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:600px){#list li{grid-template-columns:32px minmax(0,1fr) 32px}#list li span{grid-column:2;grid-row:2}#list li .del{grid-column:3;grid-row:1}}
 .pick{position:relative;flex:0 1 260px;min-width:0}
 #pickBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
+#foldBtn{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:500 15px Inter,sans-serif;display:flex;gap:8px;align-items:center;text-align:left}
 #pickBtn:hover,#pickBtn[aria-expanded=true]{border-color:var(--red)}
+#foldBtn:hover,#foldBtn[aria-expanded=true]{border-color:var(--red)}
 #pickBtn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#foldBtn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pickBtn .ct,#menu .ct{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#foldBtn .ct,#fmenu .ct{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 #pickBtn svg{flex:none;transition:transform .15s}#pickBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#foldBtn svg{flex:none;transition:transform .15s}#foldBtn[aria-expanded=true] svg{transform:rotate(180deg)}
 #menu{position:absolute;top:calc(100% + 6px);right:0;width:max(100%,340px);max-width:calc(100vw - 24px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);max-height:min(60vh,420px);overflow-y:auto}
+#fmenu{position:absolute;top:calc(100% + 6px);right:0;width:max(100%,340px);max-width:calc(100vw - 24px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);max-height:min(60vh,420px);overflow-y:auto}
 #menu li{color:var(--ink);display:flex;gap:8px;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer}
+#fmenu li{color:var(--ink);display:flex;gap:8px;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer}
 #menu li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fmenu li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu li.act{background:color-mix(in srgb,var(--red) 12%,transparent)}
+#fmenu li.act{background:color-mix(in srgb,var(--red) 12%,transparent)}
 #menu li[aria-selected=true]{font-weight:600}#menu li[aria-selected=true]::before{content:"✓";color:var(--red);width:14px}
+#fmenu li[aria-selected=true]{font-weight:600}#fmenu li[aria-selected=true]::before{content:"✓";color:var(--red);width:14px}
 #menu li:not([aria-selected=true])::before{content:"";width:14px}
+#fmenu li:not([aria-selected=true])::before{content:"";width:14px}
 #menu li.newset{border-top:1px solid var(--line);margin-top:4px;padding:4px 0 0;cursor:default;min-height:0}#menu li.newset::before{display:none}
-#newBtn{width:100%;min-height:38px;border:0;border-radius:8px;background:none;color:var(--red);font:600 14px Inter,sans-serif;text-align:left;padding:0 10px;cursor:pointer}#newBtn:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+#fmenu li.newset{border-top:1px solid var(--line);margin-top:4px;padding:4px 0 0;cursor:default;min-height:0}#fmenu li.newset::before{display:none}
+#newBtn,#newFold{width:100%;min-height:38px;border:0;border-radius:8px;background:none;color:var(--red);font:600 14px Inter,sans-serif;text-align:left;padding:0 10px;cursor:pointer}#newBtn:hover,#newFold:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
 #menu .none{color:var(--mute);cursor:default}
+#fmenu .none{color:var(--mute);cursor:default}
 .sb .btn{min-height:40px}
-#fold{max-width:130px}#sort{width:96px}
+.fpick{position:relative;flex:0 1 180px;min-width:0}#fmenu{width:max(100%,260px)}
+#fmenu .fdel{border:0;background:none;color:var(--mute);font:500 12px Inter,sans-serif;padding:4px 6px;border-radius:6px;cursor:pointer;opacity:.7}#fmenu li:hover .fdel,#fmenu .fdel:focus-visible{opacity:1}#fmenu .fdel:hover{color:#c0392b;background:color-mix(in srgb,#c0392b 10%,transparent)}
+@media(hover:none){#fmenu .fdel{opacity:1}}#sort{width:96px}
 #menu li.gh{min-height:28px;cursor:default;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
+#fmenu li.gh{min-height:28px;cursor:default;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding-top:6px}
 #menu li.gh::before{display:none}
+#fmenu li.gh::before{display:none}
 .infold{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:14px}
 #menu .mv{display:inline-flex;gap:2px;margin-left:2px}
+#fmenu .mv{display:inline-flex;gap:2px;margin-left:2px}
 #menu .mv button{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--mute);font-size:9px;line-height:1;cursor:pointer;padding:0}
+#fmenu .mv button{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--mute);font-size:9px;line-height:1;cursor:pointer;padding:0}
 #menu .mv button:hover:not(:disabled){color:var(--red);border-color:var(--red)}#menu .mv button:disabled{opacity:.3;cursor:default}
+#fmenu .mv button:hover:not(:disabled){color:var(--red);border-color:var(--red)}#fmenu .mv button:disabled{opacity:.3;cursor:default}
 .addcard{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.addcard input{flex:1 1 200px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font-size:16px}
 .foot{max-width:900px;margin:0 auto;padding:18px 20px 32px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center}.foot a{color:var(--slate)}
-#fold,.infold select,dialog select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
+.infold select,dialog select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
 .infold select,dialog select{border:1px solid var(--line);border-radius:8px;background-color:var(--card);color:var(--ink);padding:4px 8px;font-size:14px;min-height:32px}
 dialog select{width:100%;font-size:16px;min-height:42px;margin-bottom:10px}
-@media(max-width:600px){#fold{flex:1 1 100%;max-width:none;order:2}.pick{order:3;flex-basis:100%}}
+@media(max-width:600px){.fpick{flex:1 1 100%;order:2}.pick{order:3;flex-basis:100%}}
 h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
@@ -139,7 +159,7 @@ h3 .fold{font:500 14px Inter,sans-serif;margin-left:10px;color:var(--slate)}
   <span class="brand"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg><b>Flashcards</b></span>
   <input id="q" type="hidden" value="">
   <select id="sort" hidden><option value="az">A–Z</option></select>
-  <select id="fold" aria-label="Folder"></select>
+  <div class="fpick"><button type="button" id="foldBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="fmenu"><span class="nm" id="foldName">All folders</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul id="fmenu" role="listbox" aria-label="Folders" hidden></ul></div>
   <div class="pick"><button type="button" id="pickBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span class="nm" id="pickName"></span><span class="ct" id="pickCt"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul id="menu" role="listbox" aria-label="Sets" tabindex="-1" hidden></ul></div>
   </div></div>
 <nav><button type="button" id="tStudy">Flashcards</button><button type="button" id="tFiles">Course files</button></nav>
@@ -243,6 +263,7 @@ if(st.set==="la-midterm-2"||(st.known&&st.known["la-midterm-2"])||(st.edits&&st.
   if(st.set===O)st.set="la-tf";save("fc-state",st)}
 let folders=load("fc-folders",null);if(!Array.isArray(folders)){folders=[{id:"f-la",name:"Linear Algebra"}];save("fc-folders",folders)}
 const fOf=s=>{const m=st.folderOf||{};const f=s.id in m?m[s.id]:(s.folder||"");return folders.some(x=>x.id===f)?f:""};
+const curFold=()=>{const F=st.fold||"all";return F==="all"||F==="none"||folders.some(f=>f.id===F)?F:"all"};
 const fName=id=>(folders.find(x=>x.id===id)||{}).name||"No folder";
 let order=[],pos=0,flipped=false,answerFirst=false,onlyLearning=false;
 const seedSet=S=>{const e=(st.edits||{})[S.id]||{},ad=(st.added||{})[S.id]||[];return {...S,cards:[...S.cards,...ad].map((c,i)=>Array.isArray(e[i])?e[i]:c)}};
@@ -322,9 +343,11 @@ function setCmp(a,b){const O=st.setOrder||[],x=O.indexOf(a.id),y=O.indexOf(b.id)
 function moveSet(id,d){const all=sets().sort(setCmp),me=all.find(x=>x.id===id),g=all.filter(x=>fOf(x)===fOf(me)),i=g.indexOf(me),j=i+d;if(j<0||j>=g.length)return;
   const a=all.indexOf(g[i]),b=all.indexOf(g[j]);[all[a],all[b]]=[all[b],all[a]];st.setOrder=all.map(x=>x.id);save("fc-state",st);drawChips()}
 function drawFolders(){
-  const F=st.fold||"all",unf=sets().some(x=>!fOf(x));
-  $("fold").innerHTML=`<option value="all">All folders</option>`+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+(unf||F==="none"?`<option value="none">No folder</option>`:"")+`<option value="+new">+ New folder…</option>`+(folders.some(f=>f.id===F)?`<option value="-del">Delete "${esc(fName(F))}"…</option>`:"");
-  $("fold").value=[...$("fold").options].some(o=>o.value===F)?F:"all";
+  const F=curFold(),unf=sets().some(x=>!fOf(x));
+  const cnt=id=>sets().filter(x=>id==="all"?1:id==="none"?!fOf(x):fOf(x)===id).length;
+  $("foldName").textContent=F==="all"?"All folders":F==="none"?"No folder":fName(F);
+  const row=(id,nm,del)=>`<li role="option" data-f="${esc(id)}" aria-selected="${F===id}"><span class="nm">${esc(nm)}</span><span class="ct">${cnt(id)}</span>${del?`<button type="button" class="fdel" data-fdel="${esc(id)}" aria-label="Delete folder ${esc(nm)}">Delete</button>`:""}</li>`;
+  $("fmenu").innerHTML=row("all","All folders")+folders.map(f=>row(f.id,f.name,1)).join("")+(unf||F==="none"?row("none","No folder"):"")+'<li class="newset" role="presentation"><button type="button" id="newFold">+ New folder</button></li>';
   const opts=folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")+`<option value="">No folder</option>`;
   $("setFold").innerHTML=opts;$("setFold").value=fOf(cur());
   $("nFold").innerHTML=opts;
@@ -332,7 +355,7 @@ function drawFolders(){
 function drawChips(){
   drawFolders();
   const c=cur();$("pickName").textContent=c.name;$("pickCt").textContent=c.n;
-  const q=$("q").value.trim().toLowerCase(),srt=$("sort").value,F=$("fold").value;
+  const q=$("q").value.trim().toLowerCase(),srt=$("sort").value,F=curFold();
   let l=sets().filter(x=>x.name.toLowerCase().includes(q)&&(F==="all"||(F==="none"?!fOf(x):fOf(x)===F)));
   l.sort(srt==="size"?(a,b)=>b.n-a.n:srt==="new"?(a,b)=>(b.id[0]==="u"?+b.id.slice(1):0)-(a.id[0]==="u"?+a.id.slice(1):0):setCmp);
   let groups=[[null,l]];
@@ -343,7 +366,13 @@ function drawChips(){
   $("menu").innerHTML=(n?h:`<li class="none">${F==="all"||q?"No sets match":"No sets in this folder yet"}</li>`)+'<li class="newset" role="presentation"><button type="button" id="newBtn">+ New set</button></li>';
   $("menu").setAttribute("aria-activedescendant",act>=0&&n?"opt"+act:"");
 }
-$("fold").onchange=()=>{const v=$("fold").value;if(v==="-del"){$("fold").value=st.fold||"all";delFolder(st.fold);return}if(v==="+new"){$("fold").value=st.fold||"all";$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}st.fold=v;save("fc-state",st);act=-1;drawChips();openMenu(true)};
+function openFold(o){const m=$("fmenu");m.hidden=!o;$("foldBtn").setAttribute("aria-expanded",o)}
+$("foldBtn").onclick=()=>{openFold($("fmenu").hidden);openMenu(false)};
+$("fmenu").onclick=e=>{const d=e.target.closest("[data-fdel]");if(d){e.stopPropagation();openFold(false);delFolder(d.dataset.fdel);return}
+  if(e.target.closest("#newFold")){openFold(false);$("fName").value="";$("fErr").textContent="";$("fdlg").showModal();return}
+  const o=e.target.closest("[role=option]");if(!o)return;st.fold=o.dataset.f;save("fc-state",st);openFold(false);act=-1;drawChips();openMenu(true)};
+$("fmenu").addEventListener("keydown",e=>{if(e.key==="Escape"){openFold(false);$("foldBtn").focus()}e.stopPropagation()});$("foldBtn").addEventListener("keydown",e=>{if(e.key==="Escape")openFold(false);e.stopPropagation()});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".fpick"))openFold(false)});
 $("fCancel").onclick=()=>$("fdlg").close();
 $("fform").onsubmit=e=>{e.preventDefault();const nm=$("fName").value.trim();if(!nm){$("fErr").textContent="Give the folder a name.";return}
   if(folders.some(f=>f.name.toLowerCase()===nm.toLowerCase())){$("fErr").textContent="A folder with that name already exists.";return}
